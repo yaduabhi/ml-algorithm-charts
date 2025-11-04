@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Machine Learning Algorithms: Mathematical Formulas and Visualizations</title>
+    
+        <style>
+        @page {
+            margin: 0.75in;
+            @bottom-center {
+                content: counter(page);
+                font-size: 10pt;
+                color: #666;
+            }
+        }
+        
+        body {
+            font-family: 'Times New Roman', 'Liberation Serif', serif;
+            font-size: 11pt;
+            line-height: 1.6;
+            color: #2c3e50;
+            background-color: white;
+            max-width: none;
+            margin: 0;
+            padding: 0;
+        }
+        
+        h1 {
+            color: #1a252f;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 12px;
+            font-size: 22pt;
+            text-align: center;
+            margin: 30px 0 25px 0;
+            page-break-after: avoid;
+        }
+        
+        h2 {
+            color: #2c3e50;
+            margin-top: 35px;
+            margin-bottom: 15px;
+            font-size: 16pt;
+            border-left: 4px solid #3498db;
+            padding-left: 12px;
+            page-break-after: avoid;
+        }
+        
+        h3 {
+            color: #34495e;
+            font-size: 14pt;
+            margin: 25px 0 12px 0;
+            font-weight: bold;
+        }
+        
+        h4 {
+            color: #34495e;
+            font-size: 12pt;
+            margin: 20px 0 10px 0;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+        
+        p {
+            text-align: justify;
+            margin-bottom: 12px;
+            text-indent: 0;
+        }
+        
+        code {
+            background-color: #f8f9fa;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', 'Liberation Mono', monospace;
+            font-size: 9pt;
+            border: 1px solid #e9ecef;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        pre {
+            background-color: #f8f9fa;
+            padding: 18px 20px;
+            border-radius: 6px;
+            border-left: 5px solid #3498db;
+            overflow-x: auto;
+            font-family: 'Courier New', 'Liberation Mono', monospace;
+            font-size: 9pt;
+            line-height: 1.4;
+            margin: 18px 0;
+            border: 1px solid #e9ecef;
+            page-break-inside: avoid;
+            color: #2c3e50;
+            white-space: pre-wrap;
+        }
+        
+        pre code {
+            background: none;
+            border: none;
+            padding: 0;
+            color: inherit;
+        }
+        
+        strong {
+            color: #2c3e50;
+            font-weight: bold;
+        }
+        
+        ul, ol {
+            margin: 15px 0 15px 25px;
+            padding-left: 20px;
+        }
+        
+        li {
+            margin: 6px 0;
+            line-height: 1.5;
+        }
+        
+        hr {
+            border: none;
+            border-top: 2px solid #bdc3c7;
+            margin: 35px 0;
+            page-break-after: avoid;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            page-break-inside: avoid;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px 12px;
+            text-align: left;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .math {
+            font-family: 'Times New Roman', serif;
+            font-style: italic;
+        }
+        
+        /* Print optimizations */
+        @media print {
+            body {
+                font-size: 10pt;
+                line-height: 1.4;
+            }
+            
+            h1 {
+                font-size: 18pt;
+                margin: 20px 0 15px 0;
+            }
+            
+            h2 {
+                font-size: 14pt;
+                margin: 25px 0 10px 0;
+            }
+            
+            h3 {
+                font-size: 12pt;
+                margin: 20px 0 8px 0;
+            }
+            
+            pre {
+                font-size: 8pt;
+                padding: 12px 15px;
+                margin: 12px 0;
+            }
+            
+            .page-break {
+                page-break-before: always;
+            }
+            
+            .no-break {
+                page-break-inside: avoid;
+            }
+        }
+        </style>
+        
+        <!-- MathJax Configuration for Mathematical Formulas -->
+        <script type="text/x-mathjax-config">
+        MathJax.Hub.Config({
+            tex2jax: {
+                inlineMath: [['$', '$'], ['\(', '\)']],
+                displayMath: [['$$', '$$'], ['\[', '\]']],
+                processEscapes: true
+            },
+            CommonHTML: {
+                scale: 90,
+                mtextFontInherit: true
+            }
+        });
+        </script>
+        <script type="text/javascript" async
+          src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML">
+        </script>
+        
+</head>
+<body>
+    <h1>Machine Learning Algorithms: Mathematical Formulas and Visualizations</h1>
+<h2>Table of Contents</h2>
+<ol>
+<li><a href="#supervised-learning-algorithms">Supervised Learning Algorithms</a></li>
+<li><a href="#optimization-and-deep-learning-fundamentals">Optimization and Deep Learning Fundamentals</a></li>
+<li><a href="#reinforcement-learning-algorithms">Reinforcement Learning Algorithms</a></li>
+</ol>
+<hr />
+<h2>I. Supervised Learning Algorithms</h2>
+<h3>1. Linear Regression</h3>
+<p><strong>Linear Regression</strong> predicts continuous values by computing a weighted sum of input features plus a bias term.</p>
+<h4>Mathematical Formulas:</h4>
+<p><strong>Model Prediction (Vectorized Form):</strong></p>
+<div class="codehilite"><pre><span></span><code>\hat{y} = h_\theta(x) = \theta · x   or   \hat{y} = \theta^Tx
+</code></pre></div>
+
+<p>where \theta is the parameter vector and x is the feature vector with x_0 = 1.</p>
+<p><strong>Mean Squared Error (MSE) Cost Function:</strong></p>
+<div class="codehilite"><pre><span></span><code>MSE(X, h_\theta) = (1/m) Σ(i=1 to m) (\theta^Tx^{(i)} - y^{(i)})^2
+</code></pre></div>
+
+<p><strong>Normal Equation (Closed-Form Solution):</strong></p>
+<div class="codehilite"><pre><span></span><code>\theta = (X^TX)^{-1}X^Ty
+</code></pre></div>
+
+<h4>Visualization:</h4>
+<div class="codehilite"><pre><span></span><code>Linear Regression Visualization:
+
+y  |     <span class="gs">* Data Points</span>
+<span class="gs">   |    /  *</span> Regression Line
+   |   /    <span class="gs">*</span>
+<span class="gs">   |  /      *</span>
+   | /        <span class="gs">*</span>
+<span class="gs">   |/          *</span>
+   +--------------&gt; x
+   0
+
+Cost Function (MSE) Surface:
+     MSE
+      \uparrow
+      |     
+      |   ╱╲
+      |  ╱  ╲    Global Minimum
+      | ╱____╲_________
+      |╱            ╲
+      +───────────────\rightarrow \theta
+      0
+
+Gradient Descent Path:
+      |
+      | ○ \leftarrow Start
+      |  ╲
+      |   ○ \leftarrow Step 2
+      |    ╲
+      |     ○ \leftarrow Step 3
+      |      ╲
+      |       ● \leftarrow Converged (Minimum)
+      +─────────────\rightarrow
+</code></pre></div>
+
+<h3>2. Regularized Linear Models</h3>
+<p><strong>Regularization</strong> adds penalty terms to prevent overfitting by constraining model weights.</p>
+<h4>Mathematical Formulas:</h4>
+<p><strong>Ridge Regression Cost Function (L_2 penalty):</strong></p>
+<div class="codehilite"><pre><span></span><code>J(\theta) = MSE(\theta) + (\alpha/2) Σ(i=1 to n) \theta_i^2
+</code></pre></div>
+
+<p><strong>Lasso Regression Cost Function (L_1 penalty):</strong></p>
+<div class="codehilite"><pre><span></span><code>J(\theta) = MSE(\theta) + \alpha Σ(i=1 to n) |\theta_i|
+</code></pre></div>
+
+<p><strong>Elastic Net Cost Function (L_1 + L_2 penalties):</strong></p>
+<div class="codehilite"><pre><span></span><code>J(\theta) = MSE(\theta) + r\alpha Σ(i=1 to n) |\theta_i| + ((1-r)/2)\alpha Σ(i=1 to n) \theta_i^2
+</code></pre></div>
+
+<h4>Visualization:</h4>
+<div class="codehilite"><pre><span></span><code>Regularization Effects Comparison:
+
+No Regularization:        Ridge (L_2):           Lasso (L_1):
+     |                        |                     |
+  y  | ~~~  Overfitting       | ___  Smooth        | ___  Sparse
+     |/   ╲                   |/    ╲              |/    ╲
+     |     ╲~~~               |      ╲             |      ╲
+     +-------\rightarrow x              +-------\rightarrow x          +-------\rightarrow x
+
+Penalty Shapes:
+L_1 (Lasso):              L_2 (Ridge):
+     \uparrow                        \uparrow
+   ╱ | ╲                    ╱   ╲
+  ╱  |  ╲                  │  ○  │  \leftarrow Circle
+ ╱   |   ╲                 │     │
+◊────+────◊ \theta_2              ╲   ╱
+ ╲   |   ╱                  ╲_╱
+  ╲  |  ╱                     \downarrow
+   ╲_|_╱                      \theta_1
+     \theta_1
+Diamond shape                 Circular shape
+</code></pre></div>
+
+<h3>3. Logistic Regression (Binary Classification)</h3>
+<p><strong>Logistic Regression</strong> estimates the probability that an instance belongs to a particular class.</p>
+<h4>Mathematical Formulas:</h4>
+<p><strong>Logistic (Sigmoid) Function:</strong></p>
+<div class="codehilite"><pre><span></span><code>\sigma(z) = 1 / (1 + \exp(-z))
+</code></pre></div>
+
+<p><strong>Model Estimated Probability:</strong></p>
+<div class="codehilite"><pre><span></span><code>p = h_\theta(x) = \sigma(x^T\theta)
+</code></pre></div>
+
+<p><strong>Cost Function (Log Loss):</strong></p>
+<div class="codehilite"><pre><span></span><code>J(\theta) = -(1/m) Σ(i=1 to m) [y^{(i)} \log(p^{(i)}) + (1-y^{(i)}) \log(1-p^{(i)})]
+</code></pre></div>
+
+<p><strong>Partial Derivative:</strong></p>
+<div class="codehilite"><pre><span></span><code>∂J(\theta)/∂\theta_j = (1/m) Σ(i=1 to m) [\sigma(\theta^Tx^{(i)}) - y^{(i)}] x_j^{(i)}
+</code></pre></div>
+
+<h4>Visualization:</h4>
+<div class="codehilite"><pre><span></span><code>Sigmoid Function:
+p(y=1)
+   1 |     ╭─────
+     |   ╱
+   0.5| ╱       Decision Boundary
+     |╱         (p = 0.5)
+   0 +─────────────\rightarrow z
+    -\infty  0        +\infty
+
+Logistic Regression Decision Boundary:
+     |  ○ ○        ● ●  Class 1
+  x_2 |    ○      ● ●    (y = 1)
+     |      ○  ● ●
+     |       /●        \leftarrow Decision Boundary
+     |    ○ /          
+     |  ○ ○/           Class 0
+     +──────────────\rightarrow   (y = 0)
+     0              x_1
+
+Log Loss Function:
+ Loss |
+      |╲
+      | ╲
+      |  ╲____
+      |      ╲╲╲_____
+      +─────────────────\rightarrow p
+      0   0.5         1
+         Predicted Probability
+</code></pre></div>
+
+<h3>4. Softmax Regression (Multiclass Classification)</h3>
+<p><strong>Softmax Regression</strong> generalizes logistic regression to support multiple classes.</p>
+<h4>Mathematical Formulas:</h4>
+<p><strong>Softmax Score for Class k:</strong></p>
+<div class="codehilite"><pre><span></span><code>s_k(x) = x^T\theta^{(k)}
+</code></pre></div>
+
+<p><strong>Softmax Function:</strong></p>
+<div class="codehilite"><pre><span></span><code>p_k = \sigma(s(x))_k = \exp(s_k(x)) / Σ(j=1 to K) \exp(s_j(x))
+</code></pre></div>
+
+<p><strong>Cross Entropy Cost Function:</strong></p>
+<div class="codehilite"><pre><span></span><code>J(Θ) = -(1/m) Σ(i=1 to m) Σ(k=1 to K) y_k^{(i)} \log(p_k^{(i)})
+</code></pre></div>
+
+<h4>Visualization:</h4>
+<div class="codehilite"><pre><span></span><code>Softmax Multiclass Classification:
+
+3 Classes Visualization:
+     |   ○○○     ●●●
+  x_2 |    ○○   ●●●    Class 2 (Red)
+     |     ○○ ●●●
+     |    ○○/●●●
+     |   ○○/●●●      
+     | ■■■/■■       Class 0 (Blue)
+     |■■■ /         Class 1 (Green)  
+     +─────────────\rightarrow
+     0            x_1
+
+Softmax Probability Distribution:
+p(Class)
+   1.0 |     ┌─┐
+       |     │ │      
+   0.8 |     │ │     
+       |   ┌─┘ └─┐   
+   0.6 |   │     │   
+       | ┌─┘     └─┐ 
+   0.4 | │         │
+       |─┘         └─
+   0.0 +─────────────\rightarrow Classes
+       A    B    C
+</code></pre></div>
+
+<hr />
+<h2>II. Optimization and Deep Learning Fundamentals</h2>
+<h3>1. Gradient Descent (GD)</h3>
+<p><strong>Gradient Descent</strong> iteratively optimizes parameters by moving in the direction of steepest descent.</p>
+<h4>Mathematical Formula:</h4>
+<p><strong>Gradient Descent Step:</strong></p>
+<div class="codehilite"><pre><span></span><code>\theta_next_step = \theta - \eta\nabla_\theta J(\theta)
+</code></pre></div>
+
+<p>where \eta is the learning rate.</p>
+<p><strong>Batch Gradient Vector (for MSE):</strong></p>
+<div class="codehilite"><pre><span></span><code>\nabla_\theta MSE(\theta) = (2/m) X^T(X\theta - y)
+</code></pre></div>
+
+<h4>Visualization:</h4>
+<div class="codehilite"><pre><span></span><code>Gradient Descent Optimization Process:
+
+Cost Function Landscape:
+      J(\theta)
+       \uparrow
+       |     ╱╲
+       |    ╱  ╲
+       |   ╱    ╲     
+       |  ╱ ○    ╲    \leftarrow Start Point
+       | ╱   ╲    ╲
+       |╱     ○    ╲  \leftarrow Step 2
+       +╱_______○___╲─\rightarrow \theta
+      0          ●     \leftarrow Global Minimum
+
+Learning Rate Effects:
+Too Small \eta:           Optimal \eta:           Too Large \eta:
+    J |                    J |                   J |
+      |○                     |○                    |○
+      | ○                    | ○                   | ╲○╱
+      |  ○                   |  ●                  |  ╲○╱
+      |   ○                  +────\rightarrow                |   ╲○╱
+      |    ●                                       |    ╲○╱
+      +─────\rightarrow                                      +─────\rightarrow
+   Slow Convergence      Fast Convergence       Oscillation/Divergence
+</code></pre></div>
+
+<h3>2. Convolutional Neural Networks (CNN)</h3>
+<p><strong>CNNs</strong> apply convolution operations to detect local features in data.</p>
+<h4>Mathematical Formula:</h4>
+<p><strong>Neuron Output Calculation:</strong></p>
+<div class="codehilite"><pre><span></span><code>z_i,j,k = b_k + Σ(u=0 to f_h-1) Σ(v=0 to f_w-1) Σ(k&#39;=0 to f_n&#39;-1) x_i&#39;,j&#39;,k&#39; · w_u,v,k&#39;,k
+
+where: i&#39; = i×s_h + u and j&#39; = j×s_w + v
+</code></pre></div>
+
+<h4>Visualization:</h4>
+<div class="codehilite"><pre><span></span><code><span class="n">Convolutional</span><span class="w"> </span><span class="k">Operation</span><span class="err">:</span>
+
+<span class="k">Input</span><span class="w"> </span><span class="n">Feature</span><span class="w"> </span><span class="k">Map</span><span class="err">:</span><span class="w">        </span><span class="n">Kernel</span><span class="o">/</span><span class="k">Filter</span><span class="err">:</span><span class="w">        </span><span class="k">Output</span><span class="w"> </span><span class="n">Feature</span><span class="w"> </span><span class="k">Map</span><span class="err">:</span>
+<span class="err">┌─────────────┐</span><span class="w">          </span><span class="err">┌─────┐</span><span class="w">               </span><span class="err">┌─────────┐</span>
+<span class="err">│</span><span class="w"> </span><span class="mi">1</span><span class="w">  </span><span class="mi">2</span><span class="w">  </span><span class="mi">3</span><span class="w">  </span><span class="mi">4</span><span class="w"> </span><span class="err">│</span><span class="w">          </span><span class="err">│</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="err">│</span><span class="w">               </span><span class="err">│</span><span class="w"> </span><span class="mi">4</span><span class="w">  </span><span class="mi">6</span><span class="w">  </span><span class="mi">8</span><span class="w"> </span><span class="err">│</span>
+<span class="err">│</span><span class="w"> </span><span class="mi">5</span><span class="w">  </span><span class="mi">6</span><span class="w">  </span><span class="mi">7</span><span class="w">  </span><span class="mi">8</span><span class="w"> </span><span class="err">│</span><span class="w">     </span><span class="o">*</span><span class="w">    </span><span class="err">│</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="err">│</span><span class="w">       </span><span class="o">=</span><span class="w">       </span><span class="err">│</span><span class="mi">12</span><span class="w"> </span><span class="mi">14</span><span class="w"> </span><span class="mi">16</span><span class="err">│</span>
+<span class="err">│</span><span class="w"> </span><span class="mi">9</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="mi">11</span><span class="w"> </span><span class="mi">12</span><span class="w"> </span><span class="err">│</span><span class="w">          </span><span class="err">└─────┘</span><span class="w">               </span><span class="err">└─────────┘</span>
+<span class="err">└─────────────┘</span>
+
+<span class="n">Convolution</span><span class="w"> </span><span class="nl">Process</span><span class="p">:</span>
+<span class="n">Step</span><span class="w"> </span><span class="mi">1</span><span class="err">:</span><span class="w">  </span><span class="o">[</span><span class="n">1 2</span><span class="o">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="o">[</span><span class="n">1 0</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="err">×</span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="err">×</span><span class="mi">0</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">5</span><span class="err">×</span><span class="mi">0</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">6</span><span class="err">×</span><span class="mi">1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span>
+<span class="w">         </span><span class="o">[</span><span class="n">5 6</span><span class="o">]</span><span class="w">   </span><span class="o">[</span><span class="n">0 1</span><span class="o">]</span>
+
+<span class="n">Step</span><span class="w"> </span><span class="mi">2</span><span class="err">:</span><span class="w">  </span><span class="o">[</span><span class="n">2 3</span><span class="o">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="o">[</span><span class="n">1 0</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="err">×</span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">3</span><span class="err">×</span><span class="mi">0</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">6</span><span class="err">×</span><span class="mi">0</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">7</span><span class="err">×</span><span class="mi">1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">9</span>
+<span class="w">         </span><span class="o">[</span><span class="n">6 7</span><span class="o">]</span><span class="w">   </span><span class="o">[</span><span class="n">0 1</span><span class="o">]</span>
+
+<span class="n">CNN</span><span class="w"> </span><span class="n">Architecture</span><span class="w"> </span><span class="nl">Visualization</span><span class="p">:</span>
+<span class="k">Input</span><span class="w"> </span><span class="err">\</span><span class="n">rightarrow</span><span class="w"> </span><span class="n">Conv</span><span class="w"> </span><span class="err">\</span><span class="n">rightarrow</span><span class="w"> </span><span class="n">Pool</span><span class="w"> </span><span class="err">\</span><span class="n">rightarrow</span><span class="w"> </span><span class="n">Conv</span><span class="w"> </span><span class="err">\</span><span class="n">rightarrow</span><span class="w"> </span><span class="n">Pool</span><span class="w"> </span><span class="err">\</span><span class="n">rightarrow</span><span class="w"> </span><span class="n">FC</span><span class="w"> </span><span class="err">\</span><span class="n">rightarrow</span><span class="w"> </span><span class="k">Output</span>
+<span class="mi">28</span><span class="err">×</span><span class="mi">28</span><span class="w">   </span><span class="mi">24</span><span class="err">×</span><span class="mi">24</span><span class="w">  </span><span class="mi">12</span><span class="err">×</span><span class="mi">12</span><span class="w">  </span><span class="mi">8</span><span class="err">×</span><span class="mi">8</span><span class="w">   </span><span class="mi">4</span><span class="err">×</span><span class="mi">4</span><span class="w">    </span><span class="mi">128</span><span class="w">    </span><span class="mi">10</span>
+<span class="w">  </span><span class="err">│</span><span class="w">       </span><span class="err">│</span><span class="w">      </span><span class="err">│</span><span class="w">     </span><span class="err">│</span><span class="w">     </span><span class="err">│</span><span class="w">      </span><span class="err">│</span><span class="w">      </span><span class="err">│</span>
+<span class="w">  </span><span class="err">└─</span><span class="o">[</span><span class="n">5×5</span><span class="o">]</span><span class="err">─┘</span><span class="w">      </span><span class="err">└─</span><span class="o">[</span><span class="n">5×5</span><span class="o">]</span><span class="err">─┘</span><span class="w">    </span><span class="err">└─────┘</span><span class="w">      </span><span class="err">│</span>
+<span class="w">         </span><span class="err">└─</span><span class="o">[</span><span class="n">2×2</span><span class="o">]</span><span class="err">─┘</span><span class="w">      </span><span class="err">└─</span><span class="o">[</span><span class="n">2×2</span><span class="o">]</span><span class="err">─┘</span><span class="w">           </span><span class="err">│</span>
+<span class="w">                                    </span><span class="err">└─</span><span class="o">[</span><span class="n">Softmax</span><span class="o">]</span><span class="err">─┘</span>
+</code></pre></div>
+
+<h3>3. LSTM Cell</h3>
+<p><strong>LSTM</strong> handles long sequences through gating mechanisms.</p>
+<h4>Mathematical Formula:</h4>
+<p><strong>Cell State Update:</strong></p>
+<div class="codehilite"><pre><span></span><code>c^{(t)} = f^{(t)} \otimes c^{(t-1)} + i^{(t)} \otimes g^{(t)}
+</code></pre></div>
+
+<p>where f^{(t)} is forget gate, i^{(t)} is input gate, g^{(t)} is candidate state.</p>
+<h4>Visualization:</h4>
+<div class="codehilite"><pre><span></span><code>LSTM Cell Architecture:
+
+    c(t-1) ───────────────────────────\rightarrow c(t)
+           │                         │
+           │    ┌─────┐    ┌─────┐   │
+           │    │ ×   │    │  +  │   │
+           │    └─────┘    └─────┘   │
+           │       │         │      │
+           │    ┌─────┐    ┌─────┐   │
+           └──\rightarrow │  f  │    │  i  │ \leftarrow─┼─ x(t)
+                └─────┘    └─────┘   │
+                   │         │      │
+                ┌─────┐   ┌─────┐    │
+                │ \sigma   │   │tanh │    │
+                └─────┘   └─────┘    │
+                   │         │      │
+                   └─── g ───┘      │
+                                    │
+    h(t-1) ─────────────────────────┼─────\rightarrow h(t)
+                                    │
+                                 ┌─────┐
+                                 │  o  │
+                                 └─────┘
+                                    │
+                                 ┌─────┐
+                                 │tanh │
+                                 └─────┘
+
+Gates: f=forget, i=input, o=output, g=candidate
+</code></pre></div>
+
+<h3>4. Scaled Dot-Product Attention</h3>
+<p><strong>Attention mechanism</strong> allows models to focus on relevant parts of input sequences.</p>
+<h4>Mathematical Formula:</h4>
+<p><strong>Attention Function:</strong></p>
+<div class="codehilite"><pre><span></span><code>Attention(Q,K,V) = \text{softmax}(QK^T/√(d_keys)) V
+</code></pre></div>
+
+<h4>Visualization:</h4>
+<div class="codehilite"><pre><span></span><code>Attention Mechanism:
+
+Query-Key-Value Concept:
+┌─────────┐  ┌─────────┐  ┌─────────┐
+│ Queries │  │  Keys   │  │ Values  │
+│    Q    │  │    K    │  │    V    │
+└─────────┘  └─────────┘  └─────────┘
+     │            │            │
+     └────────────┼────────────┘
+                  │
+            ┌─────────┐
+            │Attention│
+            │ Weights │
+            └─────────┘
+                  │
+            ┌─────────┐
+            │ Output  │
+            └─────────┘
+
+Attention Score Matrix:
+       Keys \rightarrow
+    ┌─────────────┐
+Q │ │ 0.8  0.1  0.1│ \leftarrow High attention to key 1
+u │ │ 0.2  0.6  0.2│ \leftarrow Moderate attention to key 2  
+e │ │ 0.1  0.2  0.7│ \leftarrow High attention to key 3
+r │ └─────────────┘
+i
+e
+s
+\downarrow
+</code></pre></div>
+
+<hr />
+<h2>III. Reinforcement Learning Algorithms</h2>
+<h3>1. Bellman Optimality Equation (Value Iteration)</h3>
+<p><strong>Value Iteration</strong> computes optimal state values in Markov Decision Processes.</p>
+<h4>Mathematical Formula:</h4>
+<p><strong>Bellman Optimality Equation:</strong></p>
+<div class="codehilite"><pre><span></span><code>V*(s) = \max_a Σ(s&#39;) T(s,a,s&#39;) [R(s,a,s&#39;) + \gamma·V*(s&#39;)]
+</code></pre></div>
+
+<p>where T is transition probability, R is reward, \gamma is discount factor.</p>
+<h4>Visualization:</h4>
+<div class="codehilite"><pre><span></span><code>MDP State-Action-Reward Diagram:
+
+States and Transitions:
+    ┌─────┐  a_1   ┌─────┐  a_2   ┌─────┐
+    │ S_1  │ ────\rightarrow │ S_2  │ ────\rightarrow │ S₃  │
+    └─────┘       └─────┘       └─────┘
+       \uparrow             │             │
+       │a₃          │a_1           │a₄
+       │             \downarrow             \downarrow
+    ┌─────┐       ┌─────┐       ┌─────┐
+    │ S₄  │ \leftarrow──── │ S₅  │ ────\rightarrow │Goal │
+    └─────┘  a_2   └─────┘  a₃   └─────┘
+
+Value Function Convergence:
+V(s)
+  \uparrow
+  │     ────────  V*(s) Optimal Value
+  │   ╱
+  │ ╱
+  │╱
+  +──────────────────\rightarrow Iterations
+  0                   \infty
+
+Bellman Backup Operation:
+        V(s)
+         \uparrow
+    ┌─────────┐
+    │max over │  \leftarrow Choose best action
+    │actions  │
+    └─────────┘
+         \uparrow
+    ┌─────────┐
+    │R + \gammaV(s&#39;)│ \leftarrow Expected future reward
+    └─────────┘
+</code></pre></div>
+
+<h3>2. Q-Learning</h3>
+<p><strong>Q-Learning</strong> learns optimal state-action values through experience.</p>
+<h4>Mathematical Formula:</h4>
+<p><strong>Q-Learning Update Rule:</strong></p>
+<div class="codehilite"><pre><span></span><code>Q(s,a) \leftarrow \alpha[r + \gamma·\max_{a\&#39;} Q(s&#39;,a&#39;)]
+</code></pre></div>
+
+<p>where \alpha is learning rate, r is reward, \max_{a\'} Q(s',a') is maximum future reward.</p>
+<h4>Visualization:</h4>
+<div class="codehilite"><pre><span></span><code><span class="n">Q</span><span class="o">-</span><span class="n">Learning</span><span class="w"> </span><span class="n">Algorithm</span><span class="p">:</span>
+
+<span class="n">Q</span><span class="o">-</span><span class="n">Table</span><span class="w"> </span><span class="n">Update</span><span class="w"> </span><span class="n">Process</span><span class="p">:</span>
+<span class="w">       </span><span class="n">Actions</span><span class="w"> </span>\<span class="n">rightarrow</span>
+<span class="w">     </span><span class="err">┌─────────────┐</span>
+<span class="n">S</span><span class="w">  </span><span class="err">│</span><span class="w"> </span><span class="err">│</span><span class="w">  </span><span class="n">a_1</span><span class="w">   </span><span class="n">a_2</span><span class="w">   </span><span class="n">a₃</span><span class="w"> </span><span class="err">│</span>
+<span class="n">t</span><span class="w">  </span><span class="err">│</span><span class="w"> </span><span class="err">│</span><span class="w"> </span><span class="mf">0.8</span><span class="w">  </span><span class="mf">0.6</span><span class="w">  </span><span class="mf">0.2</span><span class="w"> </span><span class="err">│</span><span class="w"> </span>\<span class="n">leftarrow</span><span class="w"> </span><span class="n">s_1</span>
+<span class="n">a</span><span class="w">  </span><span class="err">│</span><span class="w"> </span><span class="err">│</span><span class="w"> </span><span class="mf">0.4</span><span class="w">  </span><span class="mf">0.9</span><span class="w">  </span><span class="mf">0.7</span><span class="w"> </span><span class="err">│</span><span class="w"> </span>\<span class="n">leftarrow</span><span class="w"> </span><span class="n">s_2</span><span class="w">  </span>
+<span class="n">t</span><span class="w">  </span><span class="err">│</span><span class="w"> </span><span class="err">│</span><span class="w"> </span><span class="mf">0.3</span><span class="w">  </span><span class="mf">0.1</span><span class="w">  </span><span class="mf">0.8</span><span class="w"> </span><span class="err">│</span><span class="w"> </span>\<span class="n">leftarrow</span><span class="w"> </span><span class="n">s₃</span>
+<span class="n">e</span><span class="w">  </span><span class="err">│</span><span class="w"> </span><span class="err">└─────────────┘</span>
+<span class="n">s</span>
+\<span class="n">downarrow</span>
+
+<span class="n">Q</span><span class="o">-</span><span class="n">Learning</span><span class="w"> </span><span class="n">Update</span><span class="p">:</span>
+<span class="n">Current</span><span class="p">:</span><span class="w"> </span><span class="n">Q</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.5</span>
+<span class="n">Experience</span><span class="p">:</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="s1">&#39; </span><span class="se">\r</span><span class="s1">ightarrow max Q(s&#39;</span><span class="p">,</span><span class="n">a</span><span class="s1">&#39;) = 0.8</span>
+<span class="n">New</span><span class="p">:</span><span class="w"> </span><span class="n">Q</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="n">a</span><span class="p">)</span><span class="w"> </span>\<span class="n">leftarrow</span><span class="w"> </span><span class="mf">0.1</span><span class="p">[</span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">0.9</span><span class="err">×</span><span class="mf">0.8</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.1</span><span class="p">[</span><span class="mf">1.72</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.172</span>
+
+<span class="n">Exploration</span><span class="w"> </span><span class="n">vs</span><span class="w"> </span><span class="n">Exploitation</span><span class="p">:</span>
+\<span class="n">varepsilon</span><span class="o">-</span><span class="n">greedy</span><span class="w"> </span><span class="n">Policy</span><span class="p">:</span>
+
+<span class="n">High</span><span class="w"> </span>\<span class="n">varepsilon</span><span class="w"> </span><span class="p">(</span><span class="n">Exploration</span><span class="p">):</span><span class="w">     </span><span class="n">Low</span><span class="w"> </span>\<span class="n">varepsilon</span><span class="w"> </span><span class="p">(</span><span class="n">Exploitation</span><span class="p">):</span>
+<span class="err">┌─────────────┐</span><span class="w">          </span><span class="err">┌─────────────┐</span>
+<span class="err">│</span><span class="w"> </span><span class="mi">90</span><span class="o">%</span><span class="w"> </span><span class="n">Random</span><span class="w">  </span><span class="err">│</span><span class="w">          </span><span class="err">│</span><span class="w"> </span><span class="mi">10</span><span class="o">%</span><span class="w"> </span><span class="n">Random</span><span class="w">  </span><span class="err">│</span>
+<span class="err">│</span><span class="w"> </span><span class="mi">10</span><span class="o">%</span><span class="w"> </span><span class="n">Greedy</span><span class="w">  </span><span class="err">│</span><span class="w">          </span><span class="err">│</span><span class="w"> </span><span class="mi">90</span><span class="o">%</span><span class="w"> </span><span class="n">Greedy</span><span class="w">  </span><span class="err">│</span>
+<span class="err">└─────────────┘</span><span class="w">          </span><span class="err">└─────────────┘</span>
+<span class="w">    </span><span class="n">Early</span><span class="w"> </span><span class="n">Learning</span><span class="w">          </span><span class="n">Converged</span><span class="w"> </span><span class="n">Policy</span>
+
+<span class="n">Learning</span><span class="w"> </span><span class="n">Progress</span><span class="p">:</span>
+<span class="n">Cumulative</span><span class="w"> </span><span class="n">Reward</span>
+<span class="w">        </span>\<span class="n">uparrow</span>
+<span class="w">        </span><span class="err">│</span><span class="w">      </span><span class="err">╭────────</span>
+<span class="w">        </span><span class="err">│</span><span class="w">     </span><span class="err">╱</span><span class="w">         </span>
+<span class="w">        </span><span class="err">│</span><span class="w">    </span><span class="err">╱</span><span class="w">          </span>
+<span class="w">        </span><span class="err">│</span><span class="w">   </span><span class="err">╱</span><span class="w">           </span>
+<span class="w">        </span><span class="err">│</span><span class="w">  </span><span class="err">╱</span><span class="w">            </span>
+<span class="w">        </span><span class="err">│</span><span class="w"> </span><span class="err">╱</span><span class="w">             </span>
+<span class="w">        </span><span class="o">+</span><span class="err">───────────────</span>\<span class="n">rightarrow</span><span class="w"> </span><span class="n">Episodes</span>
+<span class="w">        </span><span class="mi">0</span><span class="w">               </span>\<span class="n">infty</span>
+<span class="w">     </span><span class="n">Exploration</span><span class="w">      </span><span class="n">Exploitation</span>
+</code></pre></div>
+
+<hr />
+<h2>Summary</h2>
+<p>This document presents the mathematical foundations of key machine learning algorithms, from basic supervised learning to advanced deep learning and reinforcement learning. Each algorithm is accompanied by:</p>
+<ol>
+<li><strong>Mathematical formulas</strong> - The core equations that define the algorithm</li>
+<li><strong>Visual representations</strong> - Diagrams showing how the algorithms work</li>
+<li><strong>Learning dynamics</strong> - How the algorithms improve through training</li>
+</ol>
+<p>These algorithms form the backbone of modern AI systems, enabling machines to learn from data, make predictions, and optimize decision-making processes across various domains.</p>
+<p><strong>Key Algorithm Categories:</strong>
+- <strong>Supervised Learning</strong>: Linear/Logistic Regression, Softmax
+- <strong>Deep Learning</strong>: CNNs, LSTMs, Attention Mechanisms<br />
+- <strong>Optimization</strong>: Gradient Descent, Backpropagation
+- <strong>Reinforcement Learning</strong>: Value Iteration, Q-Learning</p>
+<p>Understanding these mathematical foundations is crucial for developing, debugging, and improving machine learning systems in practice.</p>
+</body>
+</html>

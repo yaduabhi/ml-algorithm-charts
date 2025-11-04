@@ -1,0 +1,333 @@
+\documentclass[a3paper,landscape]{article}
+\usepackage[margin=1.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{multicol}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{float}
+
+% Color definitions
+\definecolor{primary}{RGB}{46,134,171}
+\definecolor{secondary}{RGB}{162,59,114}
+\definecolor{accent}{RGB}{241,143,1}
+\definecolor{success}{RGB}{199,62,29}
+\definecolor{lightgray}{RGB}{236,240,241}
+\definecolor{darktext}{RGB}{44,62,80}
+
+% Custom box styles
+\tcbset{
+    algorithmbox/.style={
+        colback=lightgray,
+        colframe=primary,
+        boxrule=2pt,
+        arc=5pt,
+        left=8pt,
+        right=8pt,
+        top=8pt,
+        bottom=8pt,
+        fonttitle=\bfseries\large,
+        coltitle=white,
+        colbacktitle=primary
+    }
+}
+
+% Header and footer
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\textcolor{gray}{\small Created by Abhishek Kumar}}
+\lfoot{\textcolor{darktext}{\textbf{© 2025 Abhishek Kumar. All Rights Reserved.}}}
+\cfoot{\textcolor{darktext}{\small Machine Learning Algorithms - Comprehensive Reference Guide}}
+\rfoot{\textcolor{darktext}{\small Page \thepage}}
+
+\begin{document}
+
+% Main title with watermark
+\begin{center}
+    \Huge\textbf{\textcolor{primary}{Machine Learning Algorithms}}\\[0.3cm]
+    \LARGE\textcolor{darktext}{Mathematical Foundations \& Comprehensive Reference}\\[0.5cm]
+    \large\textit{Based on "Hands-On Machine Learning" by Aurélien Géron}\\[0.8cm]
+\end{center}
+
+% Watermark
+\begin{tikzpicture}[remember picture,overlay]
+    \node[opacity=0.1,rotate=45] at (current page.center) {
+        \Huge\textbf{Abhishek Kumar - All Rights Reserved}
+    };
+\end{tikzpicture}
+
+\begin{multicols}{3}
+
+% Linear Regression Section
+\begin{tcolorbox}[algorithmbox, title=Linear Regression]
+    \textbf{Mathematical Foundation:}\\[0.3cm]
+    
+    Model: $\hat{y} = \theta^T x = \theta_0 + \theta_1 x_1 + \cdots + \theta_n x_n$\\[0.4cm]
+    
+    Cost Function (MSE):
+    $$J(\theta) = \frac{1}{2m}\sum_{i=1}^{m}(\hat{y}^{(i)} - y^{(i)})^2$$\\[0.3cm]
+    
+    Normal Equation:
+    $$\theta = (X^TX)^{-1}X^Ty$$\\[0.4cm]
+    
+    \textbf{Key Properties:}
+    \begin{itemize}
+        \item Simple and interpretable
+        \item Assumes linear relationship
+        \item Closed-form solution available
+        \item Sensitive to outliers
+    \end{itemize}
+\end{tcolorbox}
+
+\vspace{0.5cm}
+
+% Logistic Regression Section  
+\begin{tcolorbox}[algorithmbox, title=Logistic Regression]
+    \textbf{Mathematical Foundation:}\\[0.3cm]
+    
+    Sigmoid Function:
+    $$\sigma(z) = \frac{1}{1 + e^{-z}}$$\\[0.3cm]
+    
+    Model: $\hat{p} = \sigma(\theta^T x)$\\[0.4cm]
+    
+    Cost Function (Log Loss):
+    $$J(\theta) = -\frac{1}{m}\sum_{i=1}^{m}[y^{(i)}\log(\hat{p}^{(i)}) + (1-y^{(i)})\log(1-\hat{p}^{(i)})]$$\\[0.4cm]
+    
+    \textbf{Key Properties:}
+    \begin{itemize}
+        \item Binary classification
+        \item Outputs probabilities
+        \item No closed-form solution
+        \item Uses gradient descent
+    \end{itemize}
+\end{tcolorbox}
+
+\vspace{0.5cm}
+
+% Regularization Section
+\begin{tcolorbox}[algorithmbox, title=Regularization Techniques]
+    \textbf{Ridge Regression (L2):}
+    $$J(\theta) = MSE(\theta) + \alpha \sum_{i=1}^{n}\theta_i^2$$\\[0.4cm]
+    
+    \textbf{Lasso Regression (L1):}
+    $$J(\theta) = MSE(\theta) + \alpha \sum_{i=1}^{n}|\theta_i|$$\\[0.4cm]
+    
+    \textbf{Elastic Net:}
+    $$J(\theta) = MSE(\theta) + r\alpha \sum_{i=1}^{n}|\theta_i| + \frac{1-r}{2}\alpha \sum_{i=1}^{n}\theta_i^2$$\\[0.4cm]
+    
+    \textbf{Purpose:}
+    \begin{itemize}
+        \item Prevent overfitting
+        \item Feature selection (L1)
+        \item Handle multicollinearity
+        \item Improve generalization
+    \end{itemize}
+\end{tcolorbox}
+
+\end{multicols}
+
+\begin{multicols}{3}
+
+% Neural Networks Section
+\begin{tcolorbox}[algorithmbox, title=Neural Networks]
+    \textbf{Forward Propagation:}
+    $$a^{(l)} = \sigma(W^{(l)}a^{(l-1)} + b^{(l)})$$\\[0.4cm]
+    
+    \textbf{Backpropagation:}
+    $$\frac{\partial J}{\partial W^{(l)}} = \frac{\partial J}{\partial a^{(l)}} \cdot \frac{\partial a^{(l)}}{\partial W^{(l)}}$$\\[0.4cm]
+    
+    \textbf{Activation Functions:}
+    \begin{align}
+        \text{ReLU:} \quad f(x) &= \max(0, x)\\
+        \text{Sigmoid:} \quad f(x) &= \frac{1}{1+e^{-x}}\\
+        \text{Tanh:} \quad f(x) &= \frac{e^x - e^{-x}}{e^x + e^{-x}}
+    \end{align}\\[0.3cm]
+    
+    \textbf{Applications:}
+    \begin{itemize}
+        \item Image recognition
+        \item Natural language processing  
+        \item Complex pattern recognition
+        \item Universal function approximators
+    \end{itemize}
+\end{tcolorbox}
+
+\vspace{0.5cm}
+
+% Gradient Descent Section
+\begin{tcolorbox}[algorithmbox, title=Gradient Descent Optimization]
+    \textbf{Basic Gradient Descent:}
+    $$\theta_{j} := \theta_{j} - \alpha \frac{\partial}{\partial \theta_j}J(\theta)$$\\[0.4cm]
+    
+    \textbf{Stochastic Gradient Descent (SGD):}
+    $$\theta_{j} := \theta_{j} - \alpha \frac{\partial}{\partial \theta_j}J(\theta; x^{(i)}, y^{(i)})$$\\[0.4cm]
+    
+    \textbf{Adam Optimizer:}
+    \begin{align}
+        m_t &= \beta_1 m_{t-1} + (1-\beta_1)g_t\\
+        v_t &= \beta_2 v_{t-1} + (1-\beta_2)g_t^2\\
+        \theta_t &= \theta_{t-1} - \frac{\alpha m_t}{\sqrt{v_t} + \epsilon}
+    \end{align}\\[0.3cm]
+    
+    \textbf{Variants:}
+    \begin{itemize}
+        \item Batch GD: Uses full dataset
+        \item Mini-batch GD: Uses small batches
+        \item Momentum: Accelerates convergence
+        \item RMSprop: Adaptive learning rate
+    \end{itemize}
+\end{tcolorbox}
+
+\vspace{0.5cm}
+
+% Convolutional Neural Networks Section
+\begin{tcolorbox}[algorithmbox, title=Convolutional Neural Networks]
+    \textbf{Convolution Operation:}
+    $$(f * g)[n] = \sum_{m=-\infty}^{\infty} f[m] \cdot g[n-m]$$\\[0.4cm]
+    
+    \textbf{Feature Map Size:}
+    $$O = \frac{I + 2P - K}{S} + 1$$
+    where $I$ = input size, $P$ = padding, $K$ = kernel size, $S$ = stride\\[0.4cm]
+    
+    \textbf{Pooling Operations:}
+    \begin{align}
+        \text{Max Pool:} \quad f(X) &= \max(X)\\
+        \text{Average Pool:} \quad f(X) &= \frac{1}{n}\sum X
+    \end{align}\\[0.3cm]
+    
+    \textbf{Architecture Components:}
+    \begin{itemize}
+        \item Convolutional layers
+        \item Pooling layers  
+        \item Fully connected layers
+        \item Dropout for regularization
+    \end{itemize}
+\end{tcolorbox}
+
+\end{multicols}
+
+\begin{multicols}{3}
+
+% LSTM Section
+\begin{tcolorbox}[algorithmbox, title=Long Short-Term Memory (LSTM)]
+    \textbf{Forget Gate:}
+    $$f_t = \sigma(W_f \cdot [h_{t-1}, x_t] + b_f)$$\\[0.3cm]
+    
+    \textbf{Input Gate:}
+    $$i_t = \sigma(W_i \cdot [h_{t-1}, x_t] + b_i)$$
+    $$\tilde{C}_t = \tanh(W_C \cdot [h_{t-1}, x_t] + b_C)$$\\[0.3cm]
+    
+    \textbf{Cell State Update:}
+    $$C_t = f_t * C_{t-1} + i_t * \tilde{C}_t$$\\[0.3cm]
+    
+    \textbf{Output Gate:}
+    $$o_t = \sigma(W_o \cdot [h_{t-1}, x_t] + b_o)$$
+    $$h_t = o_t * \tanh(C_t)$$\\[0.4cm]
+    
+    \textbf{Applications:}
+    \begin{itemize}
+        \item Sequential data processing
+        \item Language modeling
+        \item Time series prediction
+        \item Solves vanishing gradient
+    \end{itemize}
+\end{tcolorbox}
+
+\vspace{0.5cm}
+
+% Attention Mechanism Section
+\begin{tcolorbox}[algorithmbox, title=Attention Mechanisms \& Transformers]
+    \textbf{Attention Score:}
+    $$\text{Attention}(Q,K,V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V$$\\[0.4cm]
+    
+    \textbf{Multi-Head Attention:}
+    $$\text{MultiHead}(Q,K,V) = \text{Concat}(\text{head}_1, \ldots, \text{head}_h)W^O$$
+    where $\text{head}_i = \text{Attention}(QW_i^Q, KW_i^K, VW_i^V)$\\[0.4cm]
+    
+    \textbf{Positional Encoding:}
+    \begin{align}
+        PE_{(pos,2i)} &= \sin(pos/10000^{2i/d_{\text{model}}})\\
+        PE_{(pos,2i+1)} &= \cos(pos/10000^{2i/d_{\text{model}}})
+    \end{align}\\[0.3cm]
+    
+    \textbf{Transformer Benefits:}
+    \begin{itemize}
+        \item Parallel processing
+        \item Long-range dependencies
+        \item State-of-the-art NLP
+        \item Attention visualization
+    \end{itemize}
+\end{tcolorbox}
+
+\vspace{0.5cm}
+
+% Reinforcement Learning Section
+\begin{tcolorbox}[algorithmbox, title=Reinforcement Learning]
+    \textbf{Bellman Equation:}
+    $$V^{\pi}(s) = \mathbb{E}_{\pi}[R_{t+1} + \gamma V^{\pi}(S_{t+1}) | S_t = s]$$\\[0.3cm]
+    
+    \textbf{Q-Learning Update:}
+    $$Q(s,a) \leftarrow Q(s,a) + \alpha[r + \gamma \max_{a'} Q(s',a') - Q(s,a)]$$\\[0.3cm]
+    
+    \textbf{Policy Gradient:}
+    $$\nabla_{\theta} J(\theta) = \mathbb{E}_{\pi_{\theta}}[\nabla_{\theta} \log \pi_{\theta}(a|s) Q^{\pi}(s,a)]$$\\[0.4cm]
+    
+    \textbf{Key Concepts:}
+    \begin{itemize}
+        \item Agent-environment interaction
+        \item Exploration vs exploitation
+        \item Value functions
+        \item Policy optimization
+        \item Temporal difference learning
+    \end{itemize}
+\end{tcolorbox}
+
+\end{multicols}
+
+\vspace{1cm}
+
+% Algorithm Comparison Table
+\begin{center}
+\textbf{\Large Algorithm Comparison Summary}\\[0.5cm]
+\begin{tabular}{|p{3cm}|p{3cm}|p{3cm}|p{3cm}|p{3cm}|}
+\hline
+\textbf{Algorithm} & \textbf{Type} & \textbf{Complexity} & \textbf{Use Case} & \textbf{Key Advantage} \\
+\hline\hline
+Linear Regression & Supervised & Low & Regression & Interpretable \\
+\hline
+Logistic Regression & Supervised & Low & Classification & Probabilistic \\
+\hline
+Neural Networks & Supervised & High & Complex Patterns & Universal Approximator \\
+\hline
+CNNs & Supervised & High & Computer Vision & Spatial Features \\
+\hline
+LSTMs & Supervised & High & Sequential Data & Long Memory \\
+\hline
+Transformers & Supervised & Very High & NLP Tasks & Attention Mechanism \\
+\hline
+Reinforcement Learning & Reinforcement & Very High & Decision Making & Learning from Interaction \\
+\hline
+\end{tabular}
+\end{center}
+
+\vspace{1cm}
+
+% Copyright Footer
+\begin{center}
+    \begin{tcolorbox}[width=0.8\textwidth, colback=lightgray, colframe=primary, boxrule=1pt]
+        \centering
+        \textbf{\Large © 2025 Abhishek Kumar. All Rights Reserved.}\\[0.3cm]
+        \textcolor{darktext}{\textbf{This work is the exclusive property of Abhishek Kumar}}\\[0.2cm]
+        \textit{Educational content based on "Hands-On Machine Learning" by Aurélien Géron}\\[0.2cm]
+        \small Created November 2025 • For Educational Purpose\\[0.1cm]
+        \footnotesize Unauthorized reproduction or distribution is prohibited
+    \end{tcolorbox}
+\end{center}
+
+\end{document}

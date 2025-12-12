@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Chapter 14: Deep Computer Vision Using CNNs</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #fa709a;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.2em;
+        }
+        .section {
+            margin-bottom: 50px;
+            padding: 30px;
+            background: linear-gradient(to right, #fff5f8, #fff);
+            border-radius: 15px;
+            border-left: 5px solid #fa709a;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+        }
+        h2 {
+            color: #fee140;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+        h2::before {
+            content: "🖼️";
+            margin-right: 10px;
+        }
+        canvas { background: white; border-radius: 8px; }
+        .description {
+            background: #fff0f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #fa709a;
+            color: #333;
+            line-height: 1.6;
+        }
+        .key-insight {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #e17055;
+            font-weight: 500;
+        }
+        .key-insight::before {
+            content: "💡 ";
+            font-size: 1.5em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Chapter 14: Deep Computer Vision Using CNNs</h1>
+        <div class="subtitle">Convolutional Neural Networks for Image Processing</div>
+        
+        <!-- Convolutional Operation -->
+        <div class="section">
+            <h2>Convolutional Layer Operation</h2>
+            <div class="description">
+                Convolution applies filters (kernels) that slide across the input image, computing dot products to extract local features like edges, textures, and patterns. Each filter produces a feature map.
+            </div>
+            <canvas id="convolutionCanvas" width="1200" height="500"></canvas>
+            <div class="key-insight">
+                Key parameters: Filter size (3×3, 5×5), stride (step size), padding (preserve dimensions). Each filter learns different features.
+            </div>
+        </div>
+        
+        <!-- Pooling Operation -->
+        <div class="section">
+            <h2>Pooling Operation</h2>
+            <div class="description">
+                Pooling reduces spatial dimensions by downsampling, making the network more robust to small translations. Max pooling takes the maximum value from each region, preserving dominant features.
+            </div>
+            <canvas id="poolingCanvas" width="1200" height="400"></canvas>
+            <div class="key-insight">
+                Max pooling: Keeps strongest activation. Average pooling: Smooths features. Typically 2×2 with stride 2 (halves dimensions).
+            </div>
+        </div>
+        
+        <!-- CNN Architecture -->
+        <div class="section">
+            <h2>Complete CNN Architecture</h2>
+            <div class="description">
+                A typical CNN stacks convolutional layers (feature extraction) with pooling (downsampling), followed by fully connected layers (classification). Deeper layers learn hierarchical features.
+            </div>
+            <canvas id="cnnArchCanvas" width="1200" height="450"></canvas>
+            <div class="key-insight">
+                Pattern: Input → [Conv → ReLU → Pool] × N → Flatten → Dense → Output. Feature maps increase depth, spatial dimensions decrease.
+            </div>
+        </div>
+        
+        <!-- ResNet Skip Connections -->
+        <div class="section">
+            <h2>ResNet: Skip Connections</h2>
+            <div class="description">
+                Residual Networks add identity shortcut connections that skip layers, allowing gradients to flow directly. This enables training very deep networks (100+ layers) without vanishing gradients.
+            </div>
+            <canvas id="resnetCanvas" width="1200" height="450"></canvas>
+            <div class="key-insight">
+                Skip connections learn residual function F(x) + x instead of H(x). If layer is useless, it learns F(x)=0 (identity).
+            </div>
+
+            <!-- Key Takeaways -->
+            <div class="section">
+                <h2>💡 Key Takeaways</h2>
+                <div class="description">
+                    <h3>Essential Concepts from Chapter 14:</h3>
+                    <ul style="line-height: 2; color: #333;">
+                        <li><strong>Convolutional Layers:</strong> Apply filters to extract local features (edges, textures); preserve spatial relationships</li>
+                        <li><strong>Pooling Layers:</strong> Downsample to reduce dimensions; max pooling preserves dominant features</li>
+                        <li><strong>Feature Maps:</strong> Each filter produces a feature map detecting specific patterns</li>
+                        <li><strong>Receptive Field:</strong> Region of input affecting each neuron; grows with depth</li>
+                        <li><strong>LeNet-5:</strong> Early CNN for digit recognition (7 layers)</li>
+                        <li><strong>AlexNet:</strong> Popularized deep CNNs with ReLU and Dropout (2012, ImageNet winner)</li>
+                        <li><strong>VGG:</strong> Very deep networks with small 3×3 filters stacked</li>
+                        <li><strong>GoogLeNet/Inception:</strong> Multiple filter sizes in parallel; efficient architecture</li>
+                        <li><strong>ResNet:</strong> Skip connections enable training 152+ layer networks; solves degradation problem</li>
+                        <li><strong>Transfer Learning:</strong> Use pretrained models; fine-tune on new tasks for faster training</li>
+                        <li><strong>Object Detection:</strong> YOLO, SSD, Faster R-CNN detect and localize multiple objects</li>
+                        <li><strong>Semantic Segmentation:</strong> Classify every pixel; FCN, U-Net architectures</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Convolution Canvas
+            const convCanvas = document.getElementById('convolutionCanvas');
+            if (convCanvas) {
+                const ctx = convCanvas.getContext('2d');
+                
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Convolution: Filter Sliding Over Input', 600, 30);
+                
+                // Input
+                const inputSize = 6;
+                const cellSize = 40;
+                const inputX = 100;
+                const inputY = 80;
+                
+                ctx.fillStyle = '#666';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'left';
+                ctx.fillText('Input (6×6)', inputX, inputY - 10);
+                
+                for (let i = 0; i < inputSize; i++) {
+                    for (let j = 0; j < inputSize; j++) {
+                        const val = Math.floor(Math.random() * 9);
+                        ctx.fillStyle = `rgba(52, 152, 219, ${0.2 + val * 0.08})`;
+                        ctx.fillRect(inputX + j * cellSize, inputY + i * cellSize, cellSize, cellSize);
+                        ctx.strokeStyle = '#333';
+                        ctx.lineWidth = 1;
+                        ctx.strokeRect(inputX + j * cellSize, inputY + i * cellSize, cellSize, cellSize);
+                        
+                        ctx.fillStyle = '#333';
+                        ctx.font = '11px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(val, inputX + j * cellSize + 20, inputY + i * cellSize + 25);
+                    }
+                }
+                
+                // Filter/Kernel
+                const filterSize = 3;
+                const filterX = 450;
+                const filterY = 150;
+                
+                ctx.fillStyle = '#666';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'left';
+                ctx.fillText('Filter (3×3)', filterX, filterY - 10);
+                
+                const filterVals = [[1, 0, -1], [2, 0, -2], [1, 0, -1]];
+                for (let i = 0; i < filterSize; i++) {
+                    for (let j = 0; j < filterSize; j++) {
+                        ctx.fillStyle = '#e74c3c';
+                        ctx.fillRect(filterX + j * cellSize, filterY + i * cellSize, cellSize, cellSize);
+                        ctx.strokeStyle = '#333';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(filterX + j * cellSize, filterY + i * cellSize, cellSize, cellSize);
+                        
+                        ctx.fillStyle = 'white';
+                        ctx.font = 'bold 14px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(filterVals[i][j], filterX + j * cellSize + 20, filterY + i * cellSize + 25);
+                    }
+                }
+                
+                // Arrow
+                ctx.strokeStyle = '#f39c12';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(380, 220);
+                ctx.lineTo(440, 220);
+                ctx.stroke();
+                
+                // Output feature map
+                const outputSize = 4;
+                const outputX = 700;
+                const outputY = 120;
+                
+                ctx.fillStyle = '#666';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'left';
+                ctx.fillText('Output Feature Map (4×4)', outputX, outputY - 10);
+                
+                for (let i = 0; i < outputSize; i++) {
+                    for (let j = 0; j < outputSize; j++) {
+                        const val = Math.floor(Math.random() * 20) - 10;
+                        ctx.fillStyle = val > 0 ? `rgba(46, 204, 68, ${Math.abs(val) * 0.05})` : `rgba(231, 76, 60, ${Math.abs(val) * 0.05})`;
+                        ctx.fillRect(outputX + j * cellSize, outputY + i * cellSize, cellSize, cellSize);
+                        ctx.strokeStyle = '#333';
+                        ctx.lineWidth = 1;
+                        ctx.strokeRect(outputX + j * cellSize, outputY + i * cellSize, cellSize, cellSize);
+                        
+                        ctx.fillStyle = '#333';
+                        ctx.font = '11px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(val, outputX + j * cellSize + 20, outputY + i * cellSize + 25);
+                    }
+                }
+                
+                // Sliding animation positions
+                ctx.strokeStyle = '#f39c12';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([5, 5]);
+                ctx.strokeRect(inputX, inputY, cellSize * 3, cellSize * 3);
+                ctx.strokeRect(inputX + cellSize, inputY, cellSize * 3, cellSize * 3);
+                ctx.strokeRect(inputX, inputY + cellSize, cellSize * 3, cellSize * 3);
+                ctx.setLineDash([]);
+                
+                ctx.fillStyle = '#f39c12';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Stride = 1 (slide 1 pixel)', 220, 370);
+            }
+            
+            // Pooling Canvas
+            const poolCanvas = document.getElementById('poolingCanvas');
+            if (poolCanvas) {
+                const ctx = poolCanvas.getContext('2d');
+                
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Max Pooling: 4×4 → 2×2 (2×2 window, stride 2)', 600, 30);
+                
+                const cellSize = 60;
+                const inputX = 200;
+                const inputY = 100;
+                
+                // Input
+                const inputVals = [
+                    [2, 8, 3, 7],
+                    [5, 9, 1, 4],
+                    [6, 3, 8, 2],
+                    [4, 7, 5, 9]
+                ];
+                
+                ctx.fillStyle = '#666';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'left';
+                ctx.fillText('Input (4×4)', inputX, inputY - 20);
+                
+                for (let i = 0; i < 4; i++) {
+                    for (let j = 0; j < 4; j++) {
+                        ctx.fillStyle = `rgba(52, 152, 219, ${inputVals[i][j] * 0.1})`;
+                        ctx.fillRect(inputX + j * cellSize, inputY + i * cellSize, cellSize, cellSize);
+                        ctx.strokeStyle = '#333';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(inputX + j * cellSize, inputY + i * cellSize, cellSize, cellSize);
+                        
+                        ctx.fillStyle = '#333';
+                        ctx.font = 'bold 18px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(inputVals[i][j], inputX + j * cellSize + 30, inputY + i * cellSize + 38);
+                    }
+                }
+                
+                // Highlight pooling regions
+                ctx.strokeStyle = '#e74c3c';
+                ctx.lineWidth = 4;
+                ctx.setLineDash([8, 4]);
+                ctx.strokeRect(inputX, inputY, cellSize * 2, cellSize * 2);
+                ctx.strokeRect(inputX + cellSize * 2, inputY, cellSize * 2, cellSize * 2);
+                ctx.strokeRect(inputX, inputY + cellSize * 2, cellSize * 2, cellSize * 2);
+                ctx.strokeRect(inputX + cellSize * 2, inputY + cellSize * 2, cellSize * 2, cellSize * 2);
+                ctx.setLineDash([]);
+                
+                // Arrow
+                ctx.strokeStyle = '#f39c12';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.moveTo(inputX + 240 + 40, 220);
+                ctx.lineTo(inputX + 240 + 120, 220);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(inputX + 240 + 120, 220);
+                ctx.lineTo(inputX + 240 + 105, 210);
+                ctx.lineTo(inputX + 240 + 105, 230);
+                ctx.closePath();
+                ctx.fillStyle = '#f39c12';
+                ctx.fill();
+                
+                ctx.fillStyle = '#f39c12';
+                ctx.font = 'bold 14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Max Pool', inputX + 240 + 80, 210);
+                
+                // Output
+                const outputX = inputX + 420;
+                const outputY = inputY + 60;
+                const outputVals = [[9, 7], [7, 9]];
+                
+                ctx.fillStyle = '#666';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'left';
+                ctx.fillText('Output (2×2)', outputX, outputY - 20);
+                
+                for (let i = 0; i < 2; i++) {
+                    for (let j = 0; j < 2; j++) {
+                        ctx.fillStyle = '#2ecc71';
+                        ctx.fillRect(outputX + j * cellSize, outputY + i * cellSize, cellSize, cellSize);
+                        ctx.strokeStyle = '#333';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(outputX + j * cellSize, outputY + i * cellSize, cellSize, cellSize);
+                        
+                        ctx.fillStyle = 'white';
+                        ctx.font = 'bold 20px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(outputVals[i][j], outputX + j * cellSize + 30, outputY + i * cellSize + 38);
+                    }
+                }
+            }
+            
+            // CNN Architecture
+            const cnnCanvas = document.getElementById('cnnArchCanvas');
+            if (cnnCanvas) {
+                const ctx = cnnCanvas.getContext('2d');
+                
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Typical CNN Architecture: Feature Extraction → Classification', 600, 30);
+                
+                const layers = [
+                    {x: 100, y: 150, w: 120, h: 120, d: 3, label: 'Input\n32×32×3', color: '#3498db'},
+                    {x: 250, y: 130, w: 100, h: 100, d: 16, label: 'Conv1\n32×32×16', color: '#2ecc71'},
+                    {x: 380, y: 150, w: 80, h: 80, d: 16, label: 'Pool1\n16×16×16', color: '#f39c12'},
+                    {x: 490, y: 140, w: 70, h: 70, d: 32, label: 'Conv2\n16×16×32', color: '#2ecc71'},
+                    {x: 590, y: 160, w: 50, h: 50, d: 32, label: 'Pool2\n8×8×32', color: '#f39c12'},
+                    {x: 670, y: 100, w: 80, h: 200, d: 0, label: 'Flatten\n2048', color: '#9b59b6'},
+                    {x: 780, y: 120, w: 80, h: 160, d: 0, label: 'Dense\n128', color: '#e74c3c'},
+                    {x: 890, y: 150, w: 80, h: 100, d: 0, label: 'Output\n10', color: '#1abc9c'}
+                ];
+                
+                layers.forEach((layer, i) => {
+                    // 3D effect for conv/pool layers
+                    if (layer.d > 0) {
+                        ctx.fillStyle = layer.color;
+                        ctx.fillRect(layer.x, layer.y, layer.w, layer.h);
+                        ctx.fillRect(layer.x + 10, layer.y - 10, layer.w, layer.h);
+                        ctx.strokeStyle = '#333';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(layer.x, layer.y, layer.w, layer.h);
+                        ctx.strokeRect(layer.x + 10, layer.y - 10, layer.w, layer.h);
+                        
+                        // Connecting lines
+                        ctx.beginPath();
+                        ctx.moveTo(layer.x, layer.y);
+                        ctx.lineTo(layer.x + 10, layer.y - 10);
+                        ctx.moveTo(layer.x + layer.w, layer.y);
+                        ctx.lineTo(layer.x + layer.w + 10, layer.y - 10);
+                        ctx.moveTo(layer.x, layer.y + layer.h);
+                        ctx.lineTo(layer.x + 10, layer.y + layer.h - 10);
+                        ctx.moveTo(layer.x + layer.w, layer.y + layer.h);
+                        ctx.lineTo(layer.x + layer.w + 10, layer.y + layer.h - 10);
+                        ctx.stroke();
+                    } else {
+                        ctx.fillStyle = layer.color;
+                        ctx.fillRect(layer.x, layer.y, layer.w, layer.h);
+                        ctx.strokeStyle = '#333';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(layer.x, layer.y, layer.w, layer.h);
+                    }
+                    
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 11px Arial';
+                    ctx.textAlign = 'center';
+                    const lines = layer.label.split('\n');
+                    lines.forEach((line, j) => {
+                        ctx.fillText(line, layer.x + layer.w / 2, layer.y + layer.h / 2 - 10 + j * 15);
+                    });
+                    
+                    // Arrows
+                    if (i < layers.length - 1) {
+                        ctx.strokeStyle = '#666';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        const startX = layer.x + layer.w + (layer.d > 0 ? 10 : 0);
+                        const endX = layers[i + 1].x;
+                        const midY = (layer.y + layer.h / 2 + layers[i + 1].y + layers[i + 1].h / 2) / 2;
+                        ctx.moveTo(startX, midY);
+                        ctx.lineTo(endX, midY);
+                        ctx.stroke();
+                    }
+                });
+                
+                // Labels
+                ctx.fillStyle = '#666';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Feature Extraction', 350, 380);
+                ctx.fillText('Classification', 835, 380);
+            }
+            
+            // ResNet Canvas
+            const resnetCanvas = document.getElementById('resnetCanvas');
+            if (resnetCanvas) {
+                const ctx = resnetCanvas.getContext('2d');
+                
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('ResNet: Residual Block with Skip Connection', 600, 30);
+                
+                // Input
+                ctx.fillStyle = '#3498db';
+                ctx.fillRect(150, 150, 100, 80);
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(150, 150, 100, 80);
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 14px Arial';
+                ctx.fillText('Input', 200, 185);
+                ctx.fillText('x', 200, 205);
+                
+                // Main path - Conv layers
+                const convLayers = [
+                    {x: 350, label: 'Conv 3×3'},
+                    {x: 550, label: 'Conv 3×3'}
+                ];
+                
+                convLayers.forEach(layer => {
+                    ctx.fillStyle = '#2ecc71';
+                    ctx.fillRect(layer.x, 150, 100, 80);
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(layer.x, 150, 100, 80);
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 14px Arial';
+                    ctx.fillText(layer.label, layer.x + 50, 195);
+                });
+                
+                // ReLU annotations
+                ctx.fillStyle = '#f39c12';
+                ctx.font = '12px Arial';
+                ctx.fillText('ReLU', 300, 175);
+                ctx.fillText('ReLU', 500, 175);
+                
+                // Main path arrows
+                ctx.strokeStyle = '#666';
+                ctx.lineWidth = 4;
+                [[250, 190, 350, 190], [450, 190, 550, 190]].forEach(([x1, y1, x2, y2]) => {
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x2, y2);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(x2, y2);
+                    ctx.lineTo(x2 - 12, y2 - 6);
+                    ctx.lineTo(x2 - 12, y2 + 6);
+                    ctx.closePath();
+                    ctx.fillStyle = '#666';
+                    ctx.fill();
+                });
+                
+                // Skip connection (curved)
+                ctx.strokeStyle = '#e74c3c';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.moveTo(250, 190);
+                ctx.bezierCurveTo(300, 300, 600, 300, 700, 190);
+                ctx.stroke();
+                
+                ctx.fillStyle = '#e74c3c';
+                ctx.font = 'bold 16px Arial';
+                ctx.fillText('Skip Connection (Identity)', 450, 330);
+                
+                // Addition
+                ctx.fillStyle = '#9b59b6';
+                ctx.beginPath();
+                ctx.arc(750, 190, 40, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 24px Arial';
+                ctx.fillText('+', 750, 200);
+                
+                // Arrow from conv to addition
+                ctx.strokeStyle = '#666';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(650, 190);
+                ctx.lineTo(710, 190);
+                ctx.stroke();
+                
+                // Output
+                ctx.fillStyle = '#1abc9c';
+                ctx.fillRect(850, 150, 100, 80);
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(850, 150, 100, 80);
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 14px Arial';
+                ctx.fillText('Output', 900, 185);
+                ctx.fillText('F(x) + x', 900, 205);
+                
+                // Arrow to output
+                ctx.strokeStyle = '#666';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(790, 190);
+                ctx.lineTo(850, 190);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(850, 190);
+                ctx.lineTo(838, 184);
+                ctx.lineTo(838, 196);
+                ctx.closePath();
+                ctx.fillStyle = '#666';
+                ctx.fill();
+                
+                // Explanation
+                ctx.fillStyle = '#333';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'left';
+                ctx.fillText('Main path learns residual: F(x)', 350, 280);
+                ctx.fillText('Skip path preserves gradient flow', 150, 330);
+                ctx.fillText('Final output: F(x) + x', 850, 280);
+            }
+        });
+    </script>
+</body>
+</html>

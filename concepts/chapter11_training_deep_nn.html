@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 11: Training Deep Neural Networks</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 50px;
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            border-left: 5px solid #f093fb;
+        }
+
+        .section h2 {
+            color: #f093fb;
+            margin-bottom: 20px;
+            font-size: 2em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section h3 {
+            color: #f5576c;
+            margin: 25px 0 15px 0;
+            font-size: 1.5em;
+        }
+
+        .concept-box {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .concept-title {
+            font-weight: 600;
+            color: #333;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .concept-description {
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .visualization {
+            margin: 20px 0;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 20px 0;
+        }
+
+        .key-point {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #f39c12;
+        }
+
+        .key-point::before {
+            content: "💡 ";
+            font-size: 1.3em;
+        }
+
+        .formula {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Chapter 11: Training Deep Neural Networks</h1>
+            <p>Tackling Vanishing Gradients, Optimization, and Regularization</p>
+        </div>
+
+        <div class="content">
+            <!-- Vanishing/Exploding Gradients -->
+            <div class="section">
+                <h2>🔄 Vanishing & Exploding Gradients</h2>
+                <div class="concept-box">
+                    <div class="concept-description">
+                        During backpropagation in deep networks, gradients can shrink exponentially (vanishing) or grow exponentially (exploding) as they propagate backward through layers, making training extremely difficult.
+                    </div>
+                    <div class="visualization">
+                        <canvas id="gradientsCanvas" width="1200" height="400"></canvas>
+                    </div>
+                    <div class="key-point">
+                        Solution: Use proper weight initialization (Xavier/Glorot, He), gradient clipping, and modern activation functions like ReLU.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Activation Functions Comparison -->
+            <div class="section">
+                <h2>⚡ Activation Functions Comparison</h2>
+                <div class="concept-box">
+                    <div class="concept-description">
+                        Modern activation functions solve the vanishing gradient problem. ReLU and its variants are preferred for hidden layers, while Sigmoid/Softmax remain useful for output layers.
+                    </div>
+                    <div class="visualization">
+                        <div class="chart-container">
+                            <canvas id="activationChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="key-point">
+                        ReLU: Fast, efficient, but can "die". Leaky ReLU/ELU: Prevent dying neurons. SELU: Self-normalizing properties.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Batch Normalization -->
+            <div class="section">
+                <h2>📊 Batch Normalization Effect</h2>
+                <div class="concept-box">
+                    <div class="concept-description">
+                        Batch Normalization normalizes inputs to each layer, reducing internal covariate shift and allowing higher learning rates, leading to faster convergence and better generalization.
+                    </div>
+                    <div class="visualization">
+                        <div class="chart-container">
+                            <canvas id="batchNormChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="key-point">
+                        BN acts as a regularizer, reduces sensitivity to weight initialization, and can replace dropout in some cases.
+                    </div>
+                </div>
+            </div>
+        
+            <!-- Momentum Optimization -->
+            <div class="section">
+                <h2>🚀 Momentum Optimization</h2>
+                <div class="concept-box">
+                    <div class="concept-description">
+                        Momentum accelerates optimization by accumulating past gradients, helping the optimizer navigate ravines in the loss landscape and escape local minima faster than plain gradient descent.
+                    </div>
+                    <div class="visualization">
+                        <canvas id="momentumCanvas" width="1200" height="500"></canvas>
+                    </div>
+                    <div class="key-point">
+                        Advanced optimizers: Nesterov Momentum (lookahead), Adam (adaptive learning rates), AdaGrad, RMSProp.
+                    </div>
+                </div>
+            </div>
+        
+            <!-- Dropout Regularization -->
+            <div class="section">
+                <h2>🎲 Dropout Regularization</h2>
+                <div class="concept-box">
+                    <div class="concept-description">
+                        Dropout randomly drops neurons during training (typically 10-50%), forcing the network to learn robust features and preventing co-adaptation of neurons, which reduces overfitting.
+                    </div>
+                    <div class="visualization">
+                        <canvas id="dropoutCanvas" width="1200" height="400"></canvas>
+                    </div>
+                    <div class="key-point">
+                        During inference, all neurons are active but scaled by the keep probability (e.g., 0.5) to maintain expected outputs.
+                    </div>
+                </div>
+            </div>
+        
+            <!-- Learning Rate Scheduling -->
+            <div class="section">
+                <h2>📉 Learning Rate Scheduling</h2>
+                <div class="concept-box">
+                    <div class="concept-description">
+                        Adjusting the learning rate during training helps models converge better. Start with a high rate for fast initial learning, then decrease to fine-tune weights.
+                    </div>
+                    <div class="visualization">
+                        <div class="chart-container">
+                            <canvas id="learningRateChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="key-point">
+                        Common schedules: Exponential decay, Step decay, 1cycle (warm-up + decay), Cosine annealing.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Takeaways -->
+            <div class="section">
+                <h2>💡 Key Takeaways</h2>
+                <div class="concept-box">
+                    <h3>Essential Concepts from Chapter 11:</h3>
+                    <ul style="line-height: 2; color: #333;">
+                        <li><strong>Vanishing/Exploding Gradients:</strong> Gradients shrink or explode in deep networks; solved with proper initialization (Xavier, He)</li>
+                        <li><strong>Modern Activation Functions:</strong> ReLU prevents vanishing gradients; Leaky ReLU/ELU prevent dying neurons; SELU self-normalizes</li>
+                        <li><strong>Batch Normalization:</strong> Normalizes inputs to each layer, enables higher learning rates, acts as regularizer</li>
+                        <li><strong>Momentum Optimization:</strong> Accelerates convergence by accumulating past gradients; NAG looks ahead</li>
+                        <li><strong>Adam Optimizer:</strong> Combines momentum and adaptive learning rates; most popular choice for deep learning</li>
+                        <li><strong>Learning Rate Scheduling:</strong> Start high, decay over time; 1cycle often achieves best results</li>
+                        <li><strong>Dropout:</strong> Randomly drops neurons (10-50%) during training to prevent overfitting</li>
+                        <li><strong>MC Dropout:</strong> Use dropout during inference to estimate model uncertainty</li>
+                        <li><strong>Weight Initialization:</strong> Critical for training deep networks; use He init for ReLU, Xavier for sigmoid/tanh</li>
+                        <li><strong>Gradient Clipping:</strong> Prevents exploding gradients by capping gradient values</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Vanishing/Exploding Gradients Visualization
+            const gradientsCanvas = document.getElementById('gradientsCanvas');
+            if (gradientsCanvas) {
+                const gCtx = gradientsCanvas.getContext('2d');
+                
+                gCtx.fillStyle = '#333';
+                gCtx.font = 'bold 20px Arial';
+                gCtx.textAlign = 'center';
+                gCtx.fillText('Gradient Magnitude Across Layers', 600, 30);
+                
+                // Draw axes
+                gCtx.strokeStyle = '#ddd';
+                gCtx.lineWidth = 2;
+                gCtx.beginPath();
+                gCtx.moveTo(80, 80);
+                gCtx.lineTo(80, 350);
+                gCtx.lineTo(1120, 350);
+                gCtx.stroke();
+                
+                // Labels
+                gCtx.fillStyle = '#666';
+                gCtx.font = '14px Arial';
+                gCtx.fillText('Layer Number (Backpropagation Direction →)', 600, 385);
+                gCtx.save();
+                gCtx.translate(40, 215);
+                gCtx.rotate(-Math.PI / 2);
+                gCtx.fillText('Gradient Magnitude', 0, 0);
+                gCtx.restore();
+                
+                const layers = 10;
+                const spacing = 1000 / layers;
+                
+                // Vanishing gradients (exponential decay)
+                gCtx.strokeStyle = '#e74c3c';
+                gCtx.lineWidth = 3;
+                gCtx.beginPath();
+                for (let i = 0; i <= layers; i++) {
+                    const x = 100 + i * spacing;
+                    const magnitude = Math.exp(-i * 0.5);
+                    const y = 350 - magnitude * 250;
+                    if (i === 0) gCtx.moveTo(x, y);
+                    else gCtx.lineTo(x, y);
+                    
+                    // Draw point
+                    gCtx.fillStyle = '#e74c3c';
+                    gCtx.beginPath();
+                    gCtx.arc(x, y, 5, 0, 2 * Math.PI);
+                    gCtx.fill();
+                    gCtx.stroke();
+                    gCtx.closePath();
+                    gCtx.beginPath();
+                    gCtx.strokeStyle = '#e74c3c';
+                    if (i < layers) gCtx.moveTo(x, y);
+                }
+                gCtx.stroke();
+                
+                // Healthy gradients (stable)
+                gCtx.strokeStyle = '#27ae60';
+                gCtx.lineWidth = 3;
+                gCtx.beginPath();
+                for (let i = 0; i <= layers; i++) {
+                    const x = 100 + i * spacing;
+                    const magnitude = 0.7 + Math.random() * 0.2;
+                    const y = 350 - magnitude * 250;
+                    if (i === 0) gCtx.moveTo(x, y);
+                    else gCtx.lineTo(x, y);
+                    
+                    gCtx.fillStyle = '#27ae60';
+                    gCtx.beginPath();
+                    gCtx.arc(x, y, 5, 0, 2 * Math.PI);
+                    gCtx.fill();
+                    gCtx.stroke();
+                    gCtx.closePath();
+                    gCtx.beginPath();
+                    gCtx.strokeStyle = '#27ae60';
+                    if (i < layers) gCtx.moveTo(x, y);
+                }
+                gCtx.stroke();
+                
+                // Exploding gradients
+                gCtx.strokeStyle = '#f39c12';
+                gCtx.lineWidth = 3;
+                gCtx.beginPath();
+                for (let i = 0; i <= layers; i++) {
+                    const x = 100 + i * spacing;
+                    const magnitude = Math.min(Math.exp(i * 0.3), 1.2);
+                    const y = 350 - magnitude * 250;
+                    if (i === 0) gCtx.moveTo(x, y);
+                    else gCtx.lineTo(x, y);
+                    
+                    gCtx.fillStyle = '#f39c12';
+                    gCtx.beginPath();
+                    gCtx.arc(x, y, 5, 0, 2 * Math.PI);
+                    gCtx.fill();
+                    gCtx.stroke();
+                    gCtx.closePath();
+                    gCtx.beginPath();
+                    gCtx.strokeStyle = '#f39c12';
+                    if (i < layers) gCtx.moveTo(x, y);
+                }
+                gCtx.stroke();
+                
+                // Legend
+                gCtx.font = '14px Arial';
+                gCtx.fillStyle = '#e74c3c';
+                gCtx.fillRect(900, 60, 20, 3);
+                gCtx.fillStyle = '#333';
+                gCtx.textAlign = 'left';
+                gCtx.fillText('Vanishing', 930, 65);
+                
+                gCtx.fillStyle = '#27ae60';
+                gCtx.fillRect(900, 80, 20, 3);
+                gCtx.fillStyle = '#333';
+                gCtx.fillText('Healthy', 930, 85);
+                
+                gCtx.fillStyle = '#f39c12';
+                gCtx.fillRect(900, 100, 20, 3);
+                gCtx.fillStyle = '#333';
+                gCtx.fillText('Exploding', 930, 105);
+            }
+            
+            // Activation Functions Chart
+            const activationCtx = document.getElementById('activationChart');
+            if (activationCtx) {
+                const xValues = [];
+                const sigmoid = [], relu = [], leakyRelu = [], elu = [];
+                
+                for (let x = -5; x <= 5; x += 0.1) {
+                    xValues.push(x);
+                    sigmoid.push(1 / (1 + Math.exp(-x)));
+                    relu.push(Math.max(0, x));
+                    leakyRelu.push(x > 0 ? x : 0.1 * x);
+                    elu.push(x > 0 ? x : Math.exp(x) - 1);
+                }
+                
+                new Chart(activationCtx, {
+                    type: 'line',
+                    data: {
+                        labels: xValues,
+                        datasets: [{
+                            label: 'Sigmoid',
+                            data: sigmoid,
+                            borderColor: '#e74c3c',
+                            backgroundColor: 'transparent',
+                            borderWidth: 3,
+                            pointRadius: 0
+                        }, {
+                            label: 'ReLU',
+                            data: relu,
+                            borderColor: '#3498db',
+                            backgroundColor: 'transparent',
+                            borderWidth: 3,
+                            pointRadius: 0
+                        }, {
+                            label: 'Leaky ReLU',
+                            data: leakyRelu,
+                            borderColor: '#2ecc71',
+                            backgroundColor: 'transparent',
+                            borderWidth: 3,
+                            pointRadius: 0
+                        }, {
+                            label: 'ELU',
+                            data: elu,
+                            borderColor: '#9b59b6',
+                            backgroundColor: 'transparent',
+                            borderWidth: 3,
+                            pointRadius: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Activation Function Shapes',
+                                font: { size: 18 }
+                            },
+                            legend: {
+                                display: true,
+                                position: 'top'
+                            }
+                        },
+                        scales: {
+                            x: {
+                                type: 'linear',
+                                title: {
+                                    display: true,
+                                    text: 'Input (z)'
+                                },
+                                grid: { color: '#e0e0e0' }
+                            },
+                            y: {
+                                type: 'linear',
+                                title: {
+                                    display: true,
+                                    text: 'Output'
+                                },
+                                grid: { color: '#e0e0e0' }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Batch Normalization Chart
+            const batchNormCtx = document.getElementById('batchNormChart');
+            if (batchNormCtx) {
+                const epochs = Array.from({length: 50}, (_, i) => i + 1);
+                const withoutBN = epochs.map(e => 2.5 * Math.exp(-e / 30) + 0.3 + Math.random() * 0.1);
+                const withBN = epochs.map(e => 2.5 * Math.exp(-e / 15) + 0.15 + Math.random() * 0.05);
+                
+                new Chart(batchNormCtx, {
+                    type: 'line',
+                    data: {
+                        labels: epochs,
+                        datasets: [{
+                            label: 'Without Batch Normalization',
+                            data: withoutBN,
+                            borderColor: '#e74c3c',
+                            backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                            fill: true,
+                            borderWidth: 3,
+                            pointRadius: 2
+                        }, {
+                            label: 'With Batch Normalization',
+                            data: withBN,
+                            borderColor: '#27ae60',
+                            backgroundColor: 'rgba(39, 174, 96, 0.1)',
+                            fill: true,
+                            borderWidth: 3,
+                            pointRadius: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Training Loss: Impact of Batch Normalization',
+                                font: { size: 18 }
+                            },
+                            legend: {
+                                display: true,
+                                position: 'top'
+                            }
+                        },
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Epoch'
+                                }
+                            },
+                            y: {
+                                title: {
+                                    display: true,
+                                    text: 'Training Loss'
+                                },
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Momentum Optimization Canvas
+            const momentumCanvas = document.getElementById('momentumCanvas');
+            if (momentumCanvas) {
+                const mCtx = momentumCanvas.getContext('2d');
+                
+                // Draw title
+                mCtx.fillStyle = '#333';
+                mCtx.font = 'bold 20px Arial';
+                mCtx.textAlign = 'center';
+                mCtx.fillText('Optimization Paths: Plain GD vs Momentum', 600, 30);
+                
+                // Draw contour plot (simplified loss landscape)
+                const centerX = 600;
+                const centerY = 300;
+                
+                // Draw elliptical contours (ravine)
+                for (let i = 5; i > 0; i--) {
+                    const gradient = mCtx.createRadialGradient(centerX, centerY, 0, centerX, centerY, i * 80);
+                    gradient.addColorStop(0, `rgba(102, 126, 234, ${0.1 * i})`);
+                    gradient.addColorStop(1, `rgba(102, 126, 234, ${0.05 * i})`);
+                    mCtx.fillStyle = gradient;
+                    mCtx.beginPath();
+                    mCtx.ellipse(centerX, centerY, i * 80, i * 40, 0, 0, 2 * Math.PI);
+                    mCtx.fill();
+                }
+                
+                // Draw minimum point
+                mCtx.fillStyle = '#e74c3c';
+                mCtx.beginPath();
+                mCtx.arc(centerX, centerY, 8, 0, 2 * Math.PI);
+                mCtx.fill();
+                mCtx.fillStyle = '#333';
+                mCtx.font = '14px Arial';
+                mCtx.fillText('Global Minimum', centerX, centerY - 15);
+                
+                // Plain GD path (zigzagging)
+                mCtx.strokeStyle = '#e74c3c';
+                mCtx.lineWidth = 3;
+                mCtx.setLineDash([5, 5]);
+                mCtx.beginPath();
+                let x = 200, y = 100;
+                mCtx.moveTo(x, y);
+                for (let i = 0; i < 15; i++) {
+                    x += 30 + Math.random() * 10;
+                    y = centerY + (i % 2 === 0 ? 1 : -1) * (150 - i * 8) + Math.random() * 10;
+                    mCtx.lineTo(x, y);
+                }
+                mCtx.stroke();
+                mCtx.setLineDash([]);
+                
+                // Momentum path (smooth acceleration)
+                mCtx.strokeStyle = '#27ae60';
+                mCtx.lineWidth = 3;
+                mCtx.beginPath();
+                x = 200;
+                y = 120;
+                mCtx.moveTo(x, y);
+                for (let i = 0; i < 10; i++) {
+                    const progress = i / 10;
+                    x += 40 + i * 2;
+                    y = 120 + (centerY - 120) * Math.pow(progress, 0.5) + Math.sin(i) * 5;
+                    mCtx.lineTo(x, y);
+                }
+                mCtx.stroke();
+                
+                // Legend
+                mCtx.font = '16px Arial';
+                mCtx.textAlign = 'left';
+                
+                mCtx.strokeStyle = '#e74c3c';
+                mCtx.lineWidth = 3;
+                mCtx.setLineDash([5, 5]);
+                mCtx.beginPath();
+                mCtx.moveTo(850, 100);
+                mCtx.lineTo(920, 100);
+                mCtx.stroke();
+                mCtx.setLineDash([]);
+                mCtx.fillStyle = '#333';
+                mCtx.fillText('Plain Gradient Descent', 930, 105);
+                
+                mCtx.strokeStyle = '#27ae60';
+                mCtx.lineWidth = 3;
+                mCtx.beginPath();
+                mCtx.moveTo(850, 130);
+                mCtx.lineTo(920, 130);
+                mCtx.stroke();
+                mCtx.fillText('Momentum', 930, 135);
+            }
+            
+            // Dropout Visualization
+            const dropoutCanvas = document.getElementById('dropoutCanvas');
+            if (dropoutCanvas) {
+                const dCtx = dropoutCanvas.getContext('2d');
+                
+                dCtx.fillStyle = '#333';
+                dCtx.font = 'bold 20px Arial';
+                dCtx.textAlign = 'center';
+                dCtx.fillText('Dropout During Training vs Inference', 600, 30);
+                
+                function drawNetwork(startX, title, dropped) {
+                    dCtx.fillStyle = '#666';
+                    dCtx.font = '16px Arial';
+                    dCtx.fillText(title, startX + 150, 70);
+                    
+                    const layers = [4, 6, 6, 3];
+                    const layerSpacing = 80;
+                    const nodeRadius = 12;
+                    
+                    for (let l = 0; l < layers.length; l++) {
+                        const numNodes = layers[l];
+                        const x = startX + l * layerSpacing;
+                        const startY = 200 - (numNodes * 30) / 2;
+                        
+                        for (let n = 0; n < numNodes; n++) {
+                            const y = startY + n * 30;
+                            
+                            // Connections to next layer
+                            if (l < layers.length - 1) {
+                                const nextNodes = layers[l + 1];
+                                const nextStartY = 200 - (nextNodes * 30) / 2;
+                                
+                                for (let nn = 0; nn < nextNodes; nn++) {
+                                    const nextY = nextStartY + nn * 30;
+                                    const isDropped = dropped && l > 0 && l < layers.length - 1 && Math.random() > 0.5;
+                                    
+                                    dCtx.strokeStyle = isDropped ? '#e0e0e0' : '#cccccc';
+                                    dCtx.lineWidth = 1;
+                                    dCtx.beginPath();
+                                    dCtx.moveTo(x + nodeRadius, y);
+                                    dCtx.lineTo(x + layerSpacing - nodeRadius, nextY);
+                                    dCtx.stroke();
+                                }
+                            }
+                            
+                            // Node
+                            const isDropped = dropped && l > 0 && l < layers.length - 1 && n % 2 === 0;
+                            dCtx.fillStyle = isDropped ? '#e0e0e0' : '#667eea';
+                            dCtx.beginPath();
+                            dCtx.arc(x, y, nodeRadius, 0, 2 * Math.PI);
+                            dCtx.fill();
+                            dCtx.strokeStyle = isDropped ? '#bbb' : '#333';
+                            dCtx.lineWidth = 2;
+                            dCtx.stroke();
+                            
+                            // X mark for dropped neurons
+                            if (isDropped) {
+                                dCtx.strokeStyle = '#e74c3c';
+                                dCtx.lineWidth = 2;
+                                dCtx.beginPath();
+                                dCtx.moveTo(x - 6, y - 6);
+                                dCtx.lineTo(x + 6, y + 6);
+                                dCtx.moveTo(x + 6, y - 6);
+                                dCtx.lineTo(x - 6, y + 6);
+                                dCtx.stroke();
+                            }
+                        }
+                    }
+                }
+                
+                drawNetwork(150, 'Training (50% Dropout)', true);
+                drawNetwork(700, 'Inference (All Active)', false);
+            }
+            
+            // Learning Rate Scheduling
+            const learningRateCtx = document.getElementById('learningRateChart');
+            if (learningRateCtx) {
+                const epochs = Array.from({length: 100}, (_, i) => i + 1);
+                const exponential = epochs.map(e => 0.1 * Math.exp(-e / 30));
+                const step = epochs.map(e => 0.1 * Math.pow(0.5, Math.floor(e / 20)));
+                const cosine = epochs.map(e => 0.01 + 0.09 * (1 + Math.cos(Math.PI * e / 100)) / 2);
+                
+                new Chart(learningRateCtx, {
+                    type: 'line',
+                    data: {
+                        labels: epochs,
+                        datasets: [{
+                            label: 'Exponential Decay',
+                            data: exponential,
+                            borderColor: '#e74c3c',
+                            backgroundColor: 'transparent',
+                            borderWidth: 3,
+                            pointRadius: 0
+                        }, {
+                            label: 'Step Decay',
+                            data: step,
+                            borderColor: '#3498db',
+                            backgroundColor: 'transparent',
+                            borderWidth: 3,
+                            pointRadius: 0
+                        }, {
+                            label: 'Cosine Annealing',
+                            data: cosine,
+                            borderColor: '#9b59b6',
+                            backgroundColor: 'transparent',
+                            borderWidth: 3,
+                            pointRadius: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Learning Rate Schedules',
+                                font: { size: 18 }
+                            },
+                            legend: {
+                                display: true,
+                                position: 'top'
+                            }
+                        },
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Epoch'
+                                }
+                            },
+                            y: {
+                                title: {
+                                    display: true,
+                                    text: 'Learning Rate'
+                                },
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

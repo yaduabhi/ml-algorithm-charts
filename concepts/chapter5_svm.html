@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 5: Support Vector Machines</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #333;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 50px;
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            border-left: 5px solid #ff6b9d;
+        }
+
+        .section h2 {
+            color: #ff6b9d;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .section h3 {
+            color: #c44569;
+            margin: 25px 0 15px 0;
+            font-size: 1.5em;
+        }
+
+        .concept-box {
+            background: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .concept-title {
+            font-weight: 600;
+            color: #333;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+        }
+
+        .formula-box {
+            background: #fce4ec;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #e91e63;
+            margin: 20px 0;
+        }
+
+        .formula-box h4 {
+            color: #c2185b;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .formula {
+            font-size: 1.3em;
+            margin: 15px 0;
+            color: #333;
+            font-family: 'Courier New', monospace;
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .comparison-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-top: 4px solid #ff6b9d;
+        }
+
+        .comparison-card h4 {
+            color: #ff6b9d;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .comparison-card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .comparison-card li {
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .comparison-card li:before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: #ff6b9d;
+            font-weight: bold;
+        }
+
+        .canvas-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        canvas {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 20px 0;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .highlight-box {
+            background: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .highlight-box h4 {
+            color: #f57f17;
+            margin-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        th {
+            background: #ff6b9d;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Chapter 5: Support Vector Machines</h1>
+            <p>Powerful Linear & Nonlinear Classification</p>
+        </div>
+
+        <div class="content">
+            <!-- Introduction -->
+            <div class="section">
+                <h2>🔷 What are Support Vector Machines?</h2>
+                <div class="concept-box">
+                    <div class="concept-title">Powerful & Versatile ML Models</div>
+                    <p>SVMs are capable of performing:</p>
+                    <ul style="margin-top: 15px;">
+                        <li style="margin: 10px 0;">✓ Linear Classification</li>
+                        <li style="margin: 10px 0;">✓ Nonlinear Classification</li>
+                        <li style="margin: 10px 0;">✓ Regression (SVR)</li>
+                        <li style="margin: 10px 0;">✓ Outlier Detection</li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box">
+                    <h4>💡 Core Idea</h4>
+                    <p>SVMs try to fit the <strong>widest possible "street"</strong> (called the margin) between classes. This is why they're also called <strong>Large Margin Classifiers</strong>.</p>
+                </div>
+            </div>
+
+            <!-- Linear SVM Classification -->
+            <div class="section">
+                <h2>📏 Linear SVM Classification</h2>
+                <div class="concept-box">
+                    <div class="concept-title">Maximum Margin Classification</div>
+                    <p>The decision boundary is the line that maximizes the distance (margin) to the nearest training instances of any class.</p>
+                    
+                    <div class="formula-box">
+                        <h4>Decision Function:</h4>
+                        <div class="formula">
+                            w<sup>T</sup>x + b = 0
+                        </div>
+                        <p style="margin-top: 15px;">Where:</p>
+                        <ul>
+                            <li><strong>w</strong> = weight vector (perpendicular to decision boundary)</li>
+                            <li><strong>b</strong> = bias term</li>
+                            <li><strong>x</strong> = feature vector</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="linearSVMCanvas" width="1200" height="500"></canvas>
+                </div>
+
+                <h3>Support Vectors</h3>
+                <div class="concept-box">
+                    <div class="concept-title">The Critical Data Points</div>
+                    <p><strong>Support vectors</strong> are the training instances located on the edge of the "street" (margin boundaries). They fully determine the decision boundary.</p>
+                    
+                    <div class="highlight-box">
+                        <h4>🎯 Key Property</h4>
+                        <p>Only support vectors matter! Adding, removing, or moving other instances (outside the margin) doesn't affect the decision boundary at all.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hard vs Soft Margin -->
+            <div class="section">
+                <h2>⚖️ Hard Margin vs Soft Margin</h2>
+
+                <div class="comparison-grid">
+                    <div class="comparison-card">
+                        <h4>🔒 Hard Margin Classification</h4>
+                        <div class="formula-box">
+                            <div class="formula" style="font-size: 1em;">
+                                No margin violations allowed
+                            </div>
+                        </div>
+                        <p><strong>Requirements:</strong></p>
+                        <ul>
+                            <li>All instances must be off the street</li>
+                            <li>Strictly on the correct side</li>
+                            <li>Data must be linearly separable</li>
+                        </ul>
+                        <p style="margin-top: 15px;"><strong>Problems:</strong></p>
+                        <ul>
+                            <li>Very sensitive to outliers</li>
+                            <li>Only works if data is linearly separable</li>
+                            <li>Prone to overfitting</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-card">
+                        <h4>🔓 Soft Margin Classification</h4>
+                        <div class="formula-box">
+                            <div class="formula" style="font-size: 1em;">
+                                Allows some margin violations
+                            </div>
+                        </div>
+                        <p><strong>Flexibility:</strong></p>
+                        <ul>
+                            <li>Some instances can be on the street</li>
+                            <li>Some can even be on wrong side</li>
+                            <li>Works with non-separable data</li>
+                        </ul>
+                        <p style="margin-top: 15px;"><strong>Advantages:</strong></p>
+                        <ul>
+                            <li>More robust to outliers</li>
+                            <li>Better generalization</li>
+                            <li>Controlled by C parameter</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="hardSoftCanvas" width="1200" height="400"></canvas>
+                </div>
+
+                <div class="formula-box">
+                    <h4>Hyperparameter C (Regularization):</h4>
+                    <div class="formula">
+                        minimize: (1/2)||w||² + C·Σξᵢ
+                    </div>
+                    <p style="margin-top: 15px;">Where:</p>
+                    <ul>
+                        <li><strong>||w||²</strong> = margin width (want to maximize margin = minimize ||w||²)</li>
+                        <li><strong>ξᵢ</strong> = slack variables (measure margin violations)</li>
+                        <li><strong>C</strong> = penalty for violations (regularization parameter)</li>
+                    </ul>
+                    <p style="margin-top: 15px;"><strong>C Parameter Effects:</strong></p>
+                    <ul>
+                        <li><strong>High C:</strong> Fewer violations, narrow margin (may overfit)</li>
+                        <li><strong>Low C:</strong> More violations, wide margin (better generalization)</li>
+                    </ul>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="cParameterChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Nonlinear SVM -->
+            <div class="section">
+                <h2>🌀 Nonlinear SVM Classification</h2>
+                <div class="concept-box">
+                    <div class="concept-title">Handling Nonlinearly Separable Data</div>
+                    <p>When data isn't linearly separable, we can add polynomial features to make it separable in higher dimensions.</p>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="nonlinearDataCanvas" width="1200" height="400"></canvas>
+                </div>
+
+                <h3>The Kernel Trick</h3>
+                <div class="concept-box">
+                    <div class="concept-title">Mathematical Magic</div>
+                    <p>The kernel trick allows us to get the same result as if we transformed features to very high dimensions, without actually computing the transformations!</p>
+                    
+                    <div class="formula-box">
+                        <h4>Kernel Function:</h4>
+                        <div class="formula">
+                            K(a, b) = φ(a)<sup>T</sup> · φ(b)
+                        </div>
+                        <p style="margin-top: 15px;">Instead of computing φ(a) and φ(b) explicitly, the kernel computes their dot product directly in the transformed space.</p>
+                    </div>
+                </div>
+
+                <h3>Common Kernels</h3>
+                <div class="comparison-grid">
+                    <div class="comparison-card">
+                        <h4>Linear Kernel</h4>
+                        <div class="formula-box">
+                            <div class="formula" style="font-size: 1em;">
+                                K(a, b) = a<sup>T</sup> · b
+                            </div>
+                        </div>
+                        <ul>
+                            <li>No transformation</li>
+                            <li>Fast, efficient</li>
+                            <li>Use for linearly separable data</li>
+                            <li>Good baseline</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-card">
+                        <h4>Polynomial Kernel</h4>
+                        <div class="formula-box">
+                            <div class="formula" style="font-size: 0.9em;">
+                                K(a, b) = (γa<sup>T</sup>b + r)<sup>d</sup>
+                            </div>
+                        </div>
+                        <ul>
+                            <li>d = polynomial degree</li>
+                            <li>γ = kernel coefficient</li>
+                            <li>r = independent term</li>
+                            <li>Captures feature interactions</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-card">
+                        <h4>Gaussian RBF Kernel</h4>
+                        <div class="formula-box">
+                            <div class="formula" style="font-size: 0.9em;">
+                                K(a, b) = exp(-γ||a - b||²)
+                            </div>
+                        </div>
+                        <ul>
+                            <li>Most popular kernel</li>
+                            <li>Infinite-dimensional space</li>
+                            <li>γ controls influence range</li>
+                            <li>Very flexible</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-card">
+                        <h4>Sigmoid Kernel</h4>
+                        <div class="formula-box">
+                            <div class="formula" style="font-size: 0.9em;">
+                                K(a, b) = tanh(γa<sup>T</sup>b + r)
+                            </div>
+                        </div>
+                        <ul>
+                            <li>Similar to neural networks</li>
+                            <li>S-shaped decision boundary</li>
+                            <li>Less commonly used</li>
+                            <li>May not be positive semidefinite</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="kernelTrickCanvas" width="1200" height="500"></canvas>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Kernel</th>
+                            <th>Complexity</th>
+                            <th>When to Use</th>
+                            <th>Key Parameter</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Linear</strong></td>
+                            <td>Low</td>
+                            <td>Linearly separable data, high-dimensional data</td>
+                            <td>C (regularization)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Polynomial</strong></td>
+                            <td>Medium</td>
+                            <td>Known polynomial relationships</td>
+                            <td>d (degree), γ, r</td>
+                        </tr>
+                        <tr>
+                            <td><strong>RBF (Gaussian)</strong></td>
+                            <td>High</td>
+                            <td>Default choice, complex patterns</td>
+                            <td>γ (kernel coefficient)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Sigmoid</strong></td>
+                            <td>Medium</td>
+                            <td>Rare, specific S-shaped boundaries</td>
+                            <td>γ, r</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- RBF Kernel Hyperparameter -->
+            <div class="section">
+                <h2>🎛️ RBF Kernel: γ (Gamma) Parameter</h2>
+                <div class="concept-box">
+                    <div class="concept-title">Controlling Model Complexity</div>
+                    <p>The gamma parameter determines how far the influence of a single training example reaches.</p>
+                </div>
+
+                <div class="comparison-grid">
+                    <div class="comparison-card">
+                        <h4>Small γ (e.g., 0.01)</h4>
+                        <ul>
+                            <li>Wide influence range</li>
+                            <li>Smooth decision boundary</li>
+                            <li>May underfit</li>
+                            <li>More generalization</li>
+                            <li>Like "far-sighted" vision</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-card">
+                        <h4>Large γ (e.g., 100)</h4>
+                        <ul>
+                            <li>Narrow influence range</li>
+                            <li>Irregular decision boundary</li>
+                            <li>May overfit</li>
+                            <li>Less generalization</li>
+                            <li>Like "near-sighted" vision</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="gammaChart"></canvas>
+                </div>
+            </div>
+
+            <!-- SVM Regression -->
+            <div class="section">
+                <h2>📊 SVM Regression (SVR)</h2>
+                <div class="concept-box">
+                    <div class="concept-title">Reverse Objective</div>
+                    <p>Instead of trying to fit the widest street between classes, SVM Regression tries to fit as many instances as possible <strong>on the street</strong> while limiting margin violations.</p>
+                    
+                    <div class="formula-box">
+                        <h4>Goal:</h4>
+                        <p>Find a function that deviates from targets by at most ε (epsilon), while being as flat as possible.</p>
+                        <div class="formula">
+                            |y - (w<sup>T</sup>x + b)| ≤ ε
+                        </div>
+                    </div>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="svrCanvas" width="1200" height="400"></canvas>
+                </div>
+
+                <div class="highlight-box">
+                    <h4>💡 Key Differences from Classification</h4>
+                    <ul>
+                        <li><strong>Classification:</strong> Maximize margin, keep instances OFF the street</li>
+                        <li><strong>Regression:</strong> Fit instances ON the street (within ε-tube)</li>
+                        <li>Both use support vectors (instances on or beyond margin)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Computational Complexity -->
+            <div class="section">
+                <h2>⚡ Computational Complexity</h2>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Algorithm</th>
+                            <th>Training Time</th>
+                            <th>Prediction Time</th>
+                            <th>Scales Well With</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Linear SVM</strong></td>
+                            <td>O(m × n)</td>
+                            <td>O(n)</td>
+                            <td>Features (n)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Kernel SVM</strong></td>
+                            <td>O(m² × n) to O(m³ × n)</td>
+                            <td>O(n<sub>sv</sub> × n)</td>
+                            <td>Neither m nor n</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="highlight-box">
+                    <h4>⚠️ Practical Considerations</h4>
+                    <ul>
+                        <li><strong>m</strong> = number of training instances</li>
+                        <li><strong>n</strong> = number of features</li>
+                        <li><strong>n<sub>sv</sub></strong> = number of support vectors</li>
+                        <li>Kernel SVMs don't scale well to very large datasets</li>
+                        <li>Use LinearSVC for large datasets (faster than SVC with linear kernel)</li>
+                        <li>Always scale features (use StandardScaler)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Key Takeaways -->
+            <div class="section">
+                <h2>💡 Key Takeaways</h2>
+                <div class="highlight-box">
+                    <h4>Essential Concepts from Chapter 5:</h4>
+                    <ul>
+                        <li><strong>SVM Goal:</strong> Fit widest possible street (margin) between classes</li>
+                        <li><strong>Support Vectors:</strong> Instances on margin boundaries, determine decision boundary</li>
+                        <li><strong>Hard Margin:</strong> No violations allowed, sensitive to outliers</li>
+                        <li><strong>Soft Margin:</strong> Allows violations, controlled by C parameter</li>
+                        <li><strong>C Parameter:</strong> High C = narrow margin (less violations), Low C = wide margin</li>
+                        <li><strong>Kernel Trick:</strong> Compute dot products in high dimensions without transformation</li>
+                        <li><strong>Linear Kernel:</strong> No transformation, fast, for linearly separable data</li>
+                        <li><strong>Polynomial Kernel:</strong> Captures feature interactions, degree d</li>
+                        <li><strong>RBF Kernel:</strong> Most popular, infinite dimensions, γ parameter</li>
+                        <li><strong>γ Parameter:</strong> Small = smooth boundary, Large = irregular boundary</li>
+                        <li><strong>SVM Regression:</strong> Fit instances ON the street (ε-tube)</li>
+                        <li><strong>Scalability:</strong> Kernel SVMs don't scale well to large datasets</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Linear SVM Visualization
+        const linearCanvas = document.getElementById('linearSVMCanvas');
+        const linearCtx = linearCanvas.getContext('2d');
+        
+        function drawLinearSVM() {
+            // Title
+            linearCtx.fillStyle = '#333';
+            linearCtx.font = 'bold 24px Arial';
+            linearCtx.textAlign = 'center';
+            linearCtx.fillText('Large Margin Classification: Maximum Margin Between Classes', 600, 30);
+            
+            // Generate data points
+            const class1 = [];
+            const class2 = [];
+            for (let i = 0; i < 30; i++) {
+                class1.push({x: 200 + Math.random() * 300, y: 100 + Math.random() * 150});
+                class2.push({x: 700 + Math.random() * 300, y: 250 + Math.random() * 150});
+            }
+            
+            // Draw decision boundary and margins
+            const x1 = 200, y1 = 400;
+            const x2 = 1000, y2 = 80;
+            
+            // Margin boundaries (dashed)
+            linearCtx.strokeStyle = '#ff6b9d';
+            linearCtx.lineWidth = 2;
+            linearCtx.setLineDash([10, 5]);
+            
+            const offset = 50;
+            linearCtx.beginPath();
+            linearCtx.moveTo(x1 - offset, y1 - offset);
+            linearCtx.lineTo(x2 - offset, y2 - offset);
+            linearCtx.stroke();
+            
+            linearCtx.beginPath();
+            linearCtx.moveTo(x1 + offset, y1 + offset);
+            linearCtx.lineTo(x2 + offset, y2 + offset);
+            linearCtx.stroke();
+            
+            // Decision boundary (solid)
+            linearCtx.strokeStyle = '#333';
+            linearCtx.lineWidth = 4;
+            linearCtx.setLineDash([]);
+            linearCtx.beginPath();
+            linearCtx.moveTo(x1, y1);
+            linearCtx.lineTo(x2, y2);
+            linearCtx.stroke();
+            
+            // Draw "street" shading
+            linearCtx.fillStyle = 'rgba(255, 107, 157, 0.1)';
+            linearCtx.beginPath();
+            linearCtx.moveTo(x1 - offset, y1 - offset);
+            linearCtx.lineTo(x2 - offset, y2 - offset);
+            linearCtx.lineTo(x2 + offset, y2 + offset);
+            linearCtx.lineTo(x1 + offset, y1 + offset);
+            linearCtx.closePath();
+            linearCtx.fill();
+            
+            // Draw data points
+            class1.forEach(p => {
+                linearCtx.fillStyle = '#4ecdc4';
+                linearCtx.beginPath();
+                linearCtx.arc(p.x, p.y, 8, 0, 2 * Math.PI);
+                linearCtx.fill();
+                linearCtx.strokeStyle = '#2c3e50';
+                linearCtx.lineWidth = 2;
+                linearCtx.stroke();
+            });
+            
+            class2.forEach(p => {
+                linearCtx.fillStyle = '#ff6b6b';
+                linearCtx.beginPath();
+                linearCtx.arc(p.x, p.y, 8, 0, 2 * Math.PI);
+                linearCtx.fill();
+                linearCtx.strokeStyle = '#2c3e50';
+                linearCtx.lineWidth = 2;
+                linearCtx.stroke();
+            });
+            
+            // Highlight support vectors
+            const supportVectors = [
+                {x: 450, y: 200, class: 1},
+                {x: 480, y: 220, class: 1},
+                {x: 650, y: 300, class: 2},
+                {x: 680, y: 320, class: 2}
+            ];
+            
+            supportVectors.forEach(sv => {
+                linearCtx.strokeStyle = '#ffd700';
+                linearCtx.lineWidth = 4;
+                linearCtx.beginPath();
+                linearCtx.arc(sv.x, sv.y, 12, 0, 2 * Math.PI);
+                linearCtx.stroke();
+            });
+            
+            // Labels
+            linearCtx.fillStyle = '#333';
+            linearCtx.font = '16px Arial';
+            linearCtx.fillText('Class 1', 300, 150);
+            linearCtx.fillText('Class 2', 850, 350);
+            linearCtx.fillText('Decision Boundary', 500, 470);
+            linearCtx.fillText('Margin (Street)', 400, 260);
+            linearCtx.fillText('Support Vectors', 850, 100);
+            linearCtx.fillStyle = '#ffd700';
+            linearCtx.fillText('(Gold rings)', 850, 120);
+        }
+        
+        drawLinearSVM();
+
+        // Hard vs Soft Margin
+        const hsCanvas = document.getElementById('hardSoftCanvas');
+        const hsCtx = hsCanvas.getContext('2d');
+        
+        function drawHardSoft() {
+            hsCtx.fillStyle = '#333';
+            hsCtx.font = 'bold 20px Arial';
+            hsCtx.textAlign = 'center';
+            hsCtx.fillText('Hard Margin (Left) vs Soft Margin (Right)', 600, 30);
+            
+            // Hard Margin - Left side
+            hsCtx.font = '16px Arial';
+            hsCtx.fillText('Hard Margin: Sensitive to Outliers', 300, 60);
+            
+            // Draw hard margin scenario
+            const hardClass1 = [{x: 100, y: 150}, {x: 150, y: 180}, {x: 200, y: 160}];
+            const hardClass2 = [{x: 400, y: 250}, {x: 450, y: 270}, {x: 500, y: 260}];
+            const outlier = {x: 350, y: 180}; // Outlier that affects boundary
+            
+            // Decision boundary affected by outlier
+            hsCtx.strokeStyle = '#f44336';
+            hsCtx.lineWidth = 3;
+            hsCtx.beginPath();
+            hsCtx.moveTo(50, 300);
+            hsCtx.lineTo(550, 100);
+            hsCtx.stroke();
+            
+            // Draw points
+            hardClass1.forEach(p => {
+                hsCtx.fillStyle = '#4ecdc4';
+                hsCtx.beginPath();
+                hsCtx.arc(p.x, p.y, 8, 0, 2 * Math.PI);
+                hsCtx.fill();
+            });
+            
+            hardClass2.forEach(p => {
+                hsCtx.fillStyle = '#ff6b6b';
+                hsCtx.beginPath();
+                hsCtx.arc(p.x, p.y, 8, 0, 2 * Math.PI);
+                hsCtx.fill();
+            });
+            
+            // Outlier
+            hsCtx.fillStyle = '#4ecdc4';
+            hsCtx.beginPath();
+            hsCtx.arc(outlier.x, outlier.y, 8, 0, 2 * Math.PI);
+            hsCtx.fill();
+            hsCtx.strokeStyle = '#ff9800';
+            hsCtx.lineWidth = 3;
+            hsCtx.beginPath();
+            hsCtx.arc(outlier.x, outlier.y, 15, 0, 2 * Math.PI);
+            hsCtx.stroke();
+            
+            hsCtx.fillStyle = '#ff9800';
+            hsCtx.font = '14px Arial';
+            hsCtx.fillText('Outlier forces', outlier.x, outlier.y - 25);
+            hsCtx.fillText('bad boundary', outlier.x, outlier.y - 10);
+            
+            // Soft Margin - Right side
+            hsCtx.fillStyle = '#333';
+            hsCtx.font = '16px Arial';
+            hsCtx.fillText('Soft Margin: Robust to Outliers', 900, 60);
+            
+            // Draw soft margin scenario
+            const softClass1 = [{x: 700, y: 150}, {x: 750, y: 180}, {x: 800, y: 160}];
+            const softClass2 = [{x: 1000, y: 250}, {x: 1050, y: 270}, {x: 1100, y: 260}];
+            const softOutlier = {x: 950, y: 180};
+            
+            // Better decision boundary (ignores outlier)
+            hsCtx.strokeStyle = '#4caf50';
+            hsCtx.lineWidth = 3;
+            hsCtx.beginPath();
+            hsCtx.moveTo(650, 100);
+            hsCtx.lineTo(1150, 300);
+            hsCtx.stroke();
+            
+            // Draw points
+            softClass1.forEach(p => {
+                hsCtx.fillStyle = '#4ecdc4';
+                hsCtx.beginPath();
+                hsCtx.arc(p.x, p.y, 8, 0, 2 * Math.PI);
+                hsCtx.fill();
+            });
+            
+            softClass2.forEach(p => {
+                hsCtx.fillStyle = '#ff6b6b';
+                hsCtx.beginPath();
+                hsCtx.arc(p.x, p.y, 8, 0, 2 * Math.PI);
+                hsCtx.fill();
+            });
+            
+            // Outlier (tolerated)
+            hsCtx.fillStyle = '#4ecdc4';
+            hsCtx.beginPath();
+            hsCtx.arc(softOutlier.x, softOutlier.y, 8, 0, 2 * Math.PI);
+            hsCtx.fill();
+            hsCtx.strokeStyle = '#4caf50';
+            hsCtx.lineWidth = 3;
+            hsCtx.beginPath();
+            hsCtx.arc(softOutlier.x, softOutlier.y, 15, 0, 2 * Math.PI);
+            hsCtx.stroke();
+            
+            hsCtx.fillStyle = '#4caf50';
+            hsCtx.font = '14px Arial';
+            hsCtx.fillText('Outlier tolerated,', softOutlier.x, softOutlier.y - 25);
+            hsCtx.fillText('good boundary', softOutlier.x, softOutlier.y - 10);
+        }
+        
+        drawHardSoft();
+
+        // C Parameter Effect
+        const cCtx = document.getElementById('cParameterChart').getContext('2d');
+        new Chart(cCtx, {
+            type: 'line',
+            data: {
+                labels: ['0.01', '0.1', '1', '10', '100', '1000'],
+                datasets: [{
+                    label: 'Training Error',
+                    data: [0.25, 0.18, 0.12, 0.08, 0.05, 0.02],
+                    borderColor: '#4caf50',
+                    borderWidth: 3,
+                    fill: false
+                }, {
+                    label: 'Validation Error',
+                    data: [0.27, 0.20, 0.15, 0.14, 0.18, 0.25],
+                    borderColor: '#f44336',
+                    borderWidth: 3,
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'C Parameter: Trade-off Between Margin Width and Violations',
+                        font: { size: 18 }
+                    }
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'C (Regularization Parameter)'
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Error Rate'
+                        },
+                        min: 0
+                    }
+                }
+            }
+        });
+
+        // Nonlinear Data
+        const nlCanvas = document.getElementById('nonlinearDataCanvas');
+        const nlCtx = nlCanvas.getContext('2d');
+        
+        function drawNonlinearData() {
+            nlCtx.fillStyle = '#333';
+            nlCtx.font = 'bold 20px Arial';
+            nlCtx.textAlign = 'center';
+            nlCtx.fillText('Nonlinear Data: Not Linearly Separable', 600, 30);
+            
+            // Generate circular pattern
+            for (let i = 0; i < 40; i++) {
+                const angle = (i / 40) * 2 * Math.PI;
+                const r1 = 100 + Math.random() * 30;
+                const r2 = 200 + Math.random() * 30;
+                
+                // Inner circle (class 1)
+                const x1 = 600 + r1 * Math.cos(angle);
+                const y1 = 220 + r1 * Math.sin(angle);
+                nlCtx.fillStyle = '#4ecdc4';
+                nlCtx.beginPath();
+                nlCtx.arc(x1, y1, 6, 0, 2 * Math.PI);
+                nlCtx.fill();
+                
+                // Outer ring (class 2)
+                const x2 = 600 + r2 * Math.cos(angle);
+                const y2 = 220 + r2 * Math.sin(angle);
+                nlCtx.fillStyle = '#ff6b6b';
+                nlCtx.beginPath();
+                nlCtx.arc(x2, y2, 6, 0, 2 * Math.PI);
+                nlCtx.fill();
+            }
+            
+            nlCtx.fillStyle = '#333';
+            nlCtx.font = '16px Arial';
+            nlCtx.fillText('No straight line can separate these classes!', 600, 380);
+            nlCtx.fillText('Solution: Use kernel trick to transform to higher dimensions', 600, 400);
+        }
+        
+        drawNonlinearData();
+
+        // Kernel Trick Visualization
+        const ktCanvas = document.getElementById('kernelTrickCanvas');
+        const ktCtx = ktCanvas.getContext('2d');
+        
+        function drawKernelTrick() {
+            ktCtx.fillStyle = '#333';
+            ktCtx.font = 'bold 22px Arial';
+            ktCtx.textAlign = 'center';
+            ktCtx.fillText('The Kernel Trick: 2D → 3D Transformation', 600, 30);
+            
+            // 2D space (left)
+            ktCtx.font = '18px Arial';
+            ktCtx.fillText('2D Space (Not Separable)', 300, 70);
+            
+            // Draw 2D circular pattern
+            for (let i = 0; i < 20; i++) {
+                const angle = (i / 20) * 2 * Math.PI;
+                const r1 = 50 + Math.random() * 15;
+                
+                const x1 = 300 + r1 * Math.cos(angle);
+                const y1 = 200 + r1 * Math.sin(angle);
+                ktCtx.fillStyle = '#4ecdc4';
+                ktCtx.beginPath();
+                ktCtx.arc(x1, y1, 8, 0, 2 * Math.PI);
+                ktCtx.fill();
+            }
+            
+            for (let i = 0; i < 25; i++) {
+                const angle = (i / 25) * 2 * Math.PI;
+                const r2 = 100 + Math.random() * 15;
+                
+                const x2 = 300 + r2 * Math.cos(angle);
+                const y2 = 200 + r2 * Math.sin(angle);
+                ktCtx.fillStyle = '#ff6b6b';
+                ktCtx.beginPath();
+                ktCtx.arc(x2, y2, 8, 0, 2 * Math.PI);
+                ktCtx.fill();
+            }
+            
+            // Arrow
+            ktCtx.strokeStyle = '#ff6b9d';
+            ktCtx.lineWidth = 4;
+            ktCtx.beginPath();
+            ktCtx.moveTo(450, 200);
+            ktCtx.lineTo(650, 200);
+            ktCtx.stroke();
+            
+            // Arrow head
+            ktCtx.beginPath();
+            ktCtx.moveTo(650, 200);
+            ktCtx.lineTo(630, 190);
+            ktCtx.lineTo(630, 210);
+            ktCtx.closePath();
+            ktCtx.fill();
+            
+            ktCtx.fillStyle = '#333';
+            ktCtx.font = '16px Arial';
+            ktCtx.fillText('Kernel', 550, 180);
+            ktCtx.fillText('Transform', 550, 200);
+            
+            // 3D space (right) - pseudo 3D
+            ktCtx.font = '18px Arial';
+            ktCtx.fillText('3D Space (Linearly Separable!)', 900, 70);
+            
+            // Draw transformed data in pseudo-3D
+            for (let i = 0; i < 20; i++) {
+                const angle = (i / 20) * 2 * Math.PI;
+                const r1 = 50 + Math.random() * 15;
+                const z1 = r1 * 0.5; // Height based on radius
+                
+                const x1 = 900 + r1 * Math.cos(angle) * 0.8;
+                const y1 = 300 + r1 * Math.sin(angle) * 0.4 - z1;
+                ktCtx.fillStyle = '#4ecdc4';
+                ktCtx.beginPath();
+                ktCtx.arc(x1, y1, 8, 0, 2 * Math.PI);
+                ktCtx.fill();
+            }
+            
+            for (let i = 0; i < 25; i++) {
+                const angle = (i / 25) * 2 * Math.PI;
+                const r2 = 100 + Math.random() * 15;
+                const z2 = r2 * 0.5;
+                
+                const x2 = 900 + r2 * Math.cos(angle) * 0.8;
+                const y2 = 300 + r2 * Math.sin(angle) * 0.4 - z2;
+                ktCtx.fillStyle = '#ff6b6b';
+                ktCtx.beginPath();
+                ktCtx.arc(x2, y2, 8, 0, 2 * Math.PI);
+                ktCtx.fill();
+            }
+            
+            // Separating plane
+            ktCtx.fillStyle = 'rgba(255, 107, 157, 0.3)';
+            ktCtx.fillRect(800, 200, 200, 3);
+            
+            ktCtx.fillStyle = '#333';
+            ktCtx.font = '14px Arial';
+            ktCtx.fillText('Separating hyperplane', 900, 190);
+        }
+        
+        drawKernelTrick();
+
+        // Gamma Parameter Chart
+        const gammaCtx = document.getElementById('gammaChart').getContext('2d');
+        const gammaVals = ['0.001', '0.01', '0.1', '1', '10', '100'];
+        
+        new Chart(gammaCtx, {
+            type: 'bar',
+            data: {
+                labels: gammaVals,
+                datasets: [{
+                    label: 'Decision Boundary Complexity',
+                    data: [20, 35, 55, 75, 90, 98],
+                    backgroundColor: 'rgba(255, 107, 157, 0.6)',
+                    borderColor: 'rgba(255, 107, 157, 1)',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'RBF Kernel: γ Parameter Effect on Model Complexity',
+                        font: { size: 18 }
+                    }
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'γ (Gamma) Parameter'
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Complexity (Flexibility)'
+                        },
+                        min: 0,
+                        max: 100
+                    }
+                }
+            }
+        });
+
+        // SVM Regression
+        const svrCanvas = document.getElementById('svrCanvas');
+        const svrCtx = svrCanvas.getContext('2d');
+        
+        function drawSVR() {
+            svrCtx.fillStyle = '#333';
+            svrCtx.font = 'bold 20px Arial';
+            svrCtx.textAlign = 'center';
+            svrCtx.fillText('SVM Regression: Fit Instances ON the Street (ε-tube)', 600, 30);
+            
+            // Draw epsilon tube
+            const epsilon = 40;
+            
+            // Center line (regression line)
+            svrCtx.strokeStyle = '#4caf50';
+            svrCtx.lineWidth = 3;
+            svrCtx.beginPath();
+            svrCtx.moveTo(100, 250);
+            svrCtx.lineTo(1100, 150);
+            svrCtx.stroke();
+            
+            // Epsilon boundaries
+            svrCtx.strokeStyle = '#ff6b9d';
+            svrCtx.lineWidth = 2;
+            svrCtx.setLineDash([10, 5]);
+            
+            svrCtx.beginPath();
+            svrCtx.moveTo(100, 250 - epsilon);
+            svrCtx.lineTo(1100, 150 - epsilon);
+            svrCtx.stroke();
+            
+            svrCtx.beginPath();
+            svrCtx.moveTo(100, 250 + epsilon);
+            svrCtx.lineTo(1100, 150 + epsilon);
+            svrCtx.stroke();
+            
+            // Shaded epsilon tube
+            svrCtx.fillStyle = 'rgba(255, 107, 157, 0.1)';
+            svrCtx.beginPath();
+            svrCtx.moveTo(100, 250 - epsilon);
+            svrCtx.lineTo(1100, 150 - epsilon);
+            svrCtx.lineTo(1100, 150 + epsilon);
+            svrCtx.lineTo(100, 250 + epsilon);
+            svrCtx.closePath();
+            svrCtx.fill();
+            
+            // Generate data points
+            for (let x = 200; x < 1100; x += 80) {
+                const yBase = 250 - (x - 100) * 0.1;
+                const yNoise = (Math.random() - 0.5) * 60;
+                const y = yBase + yNoise;
+                
+                const inTube = Math.abs(y - yBase) <= epsilon;
+                
+                svrCtx.fillStyle = inTube ? '#4ecdc4' : '#ff6b6b';
+                svrCtx.beginPath();
+                svrCtx.arc(x, y, 6, 0, 2 * Math.PI);
+                svrCtx.fill();
+                
+                // Highlight support vectors (on or outside tube)
+                if (!inTube) {
+                    svrCtx.strokeStyle = '#ffd700';
+                    svrCtx.lineWidth = 3;
+                    svrCtx.setLineDash([]);
+                    svrCtx.beginPath();
+                    svrCtx.arc(x, y, 10, 0, 2 * Math.PI);
+                    svrCtx.stroke();
+                }
+            }
+            
+            // Labels
+            svrCtx.setLineDash([]);
+            svrCtx.fillStyle = '#333';
+            svrCtx.font = '14px Arial';
+            svrCtx.fillText('ε-tube (margin)', 200, 180);
+            svrCtx.fillText('Points inside tube: no penalty', 400, 350);
+            svrCtx.fillText('Support vectors (gold rings): on or outside tube', 800, 350);
+        }
+        
+        drawSVR();
+    </script>
+</body>
+</html>

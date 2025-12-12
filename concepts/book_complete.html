@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Machine Learning Visual Compendium - Complete Book with Visualizations</title>
+    
+    <!-- Invisible Watermark Metadata -->
+    <meta name="author" content="Abhishek Kumar">
+    <meta name="copyright" content="Copyright © 2025 Abhishek Kumar. All rights reserved.">
+    <meta name="rights" content="© 2025 Abhishek Kumar. Unauthorized reproduction or distribution prohibited.">
+    <meta name="creator" content="Abhishek Kumar">
+    <meta name="owner" content="Abhishek Kumar">
+    <meta name="attribution" content="Created by Abhishek Kumar. Inspired by Aurélien Géron's Hands-On Machine Learning.">
+    <meta name="watermark" content="ABHISHEK_KUMAR_2025_COPYRIGHT_PROTECTED">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        @media print {
+            .no-print { display: none; }
+            .page-break { page-break-before: always; }
+            body { background: white; }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            line-height: 1.8;
+            color: #333;
+            background: #f5f5f5;
+        }
+
+        .book-container {
+            max-width: 100%;
+            background: white;
+        }
+
+        /* Cover Page */
+        .cover-page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 100px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .cover-page h1 {
+            font-size: 4em;
+            margin-bottom: 30px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .cover-page .subtitle {
+            font-size: 2em;
+            margin-bottom: 50px;
+            font-style: italic;
+            opacity: 0.95;
+        }
+
+        .cover-page .author {
+            font-size: 1.8em;
+            margin: 40px 0;
+        }
+
+        .cover-page .edition {
+            font-size: 1.3em;
+            margin-top: 30px;
+            opacity: 0.9;
+        }
+
+        /* Copyright Page */
+        .copyright-page {
+            padding: 60px;
+            max-width: 1200px;
+            margin: 0 auto;
+            font-size: 0.95em;
+            line-height: 2;
+        }
+
+        .copyright-page h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .copyright-page h3 {
+            color: #667eea;
+            margin-top: 30px;
+            font-size: 1.3em;
+        }
+
+        .copyright-page p {
+            margin: 15px 0;
+        }
+
+        .copyright-page .highlight {
+            background: #fff3cd;
+            padding: 20px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+            font-weight: 500;
+        }
+
+        /* Table of Contents */
+        .toc {
+            padding: 60px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .toc h2 {
+            font-size: 2.5em;
+            color: #667eea;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .toc .part-section {
+            margin: 40px 0;
+        }
+
+        .toc .part-title {
+            font-size: 1.8em;
+            color: #764ba2;
+            margin: 30px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #764ba2;
+        }
+
+        .toc ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .toc li {
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 1.1em;
+        }
+
+        .toc li a {
+            color: #333;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .toc li a:hover {
+            color: #667eea;
+        }
+
+        .toc .chapter-number {
+            color: #667eea;
+            font-weight: bold;
+            display: inline-block;
+            width: 120px;
+        }
+
+        /* Navigation */
+        .nav-buttons {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .nav-buttons button, .nav-buttons a {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            margin: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            border-radius: 5px;
+            text-decoration: none;
+            display: inline-block;
+            transition: transform 0.2s;
+        }
+
+        .nav-buttons button:hover, .nav-buttons a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Chapter iframe container */
+        .chapter-container {
+            width: 100%;
+            min-height: 100vh;
+            border: none;
+        }
+
+        .chapter-container iframe {
+            width: 100%;
+            min-height: 100vh;
+            border: none;
+            display: block;
+        }
+
+        /* Loading indicator */
+        .loading {
+            text-align: center;
+            padding: 100px;
+            font-size: 1.5em;
+            color: #667eea;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        /* Chapter navigation within book */
+        .chapter-nav {
+            background: #667eea;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .chapter-nav h3 {
+            margin-bottom: 10px;
+        }
+
+        .chapter-nav button {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid white;
+            padding: 8px 20px;
+            margin: 0 5px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+
+        .chapter-nav button:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .chapter-nav button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Invisible Watermark - Hidden from view but present in DOM and prints */
+        .watermark-hidden {
+            position: fixed;
+            top: -9999px;
+            left: -9999px;
+            opacity: 0;
+            font-size: 1px;
+            color: transparent;
+            pointer-events: none;
+            user-select: none;
+            z-index: -1;
+        }
+
+        /* Subtle visible watermark for print */
+        @media print {
+            .watermark-print {
+                position: fixed;
+                bottom: 10px;
+                right: 10px;
+                font-size: 8px;
+                color: rgba(102, 126, 234, 0.15);
+                opacity: 0.3;
+                z-index: 9999;
+                pointer-events: none;
+            }
+            
+            body::before {
+                content: "© 2025 Abhishek Kumar - All Rights Reserved";
+                position: fixed;
+                bottom: 5px;
+                left: 50%;
+                transform: translateX(-50%);
+                font-size: 7px;
+                color: rgba(102, 126, 234, 0.12);
+                opacity: 0.25;
+                z-index: 9999;
+                pointer-events: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Invisible Watermark Elements - Hidden but searchable in source -->
+    <div class="watermark-hidden" aria-hidden="true">
+        COPYRIGHT_NOTICE: This document is the intellectual property of Abhishek Kumar.
+        AUTHOR: Abhishek Kumar
+        COPYRIGHT: © 2025 Abhishek Kumar. All rights reserved.
+        LICENSE: All visualizations, diagrams, and custom content created by Abhishek Kumar.
+        CREATION_DATE: December 2025
+        WATERMARK_ID: ABHISHEK_KUMAR_ML_COMPENDIUM_2025
+        UNAUTHORIZED_USE: Any reproduction, distribution, or modification without explicit permission is prohibited.
+        ATTRIBUTION_REQUIRED: Inspired by Aurélien Géron's "Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow"
+        CONTACT: GitHub @yaduabhi
+        FINGERPRINT: AK-ML-VISUAL-COMPENDIUM-19CH-2025-DEC
+    </div>
+    
+    <!-- Print Watermark -->
+    <div class="watermark-print">© 2025 Abhishek Kumar</div>
+    <div class="book-container">
+        <!-- Navigation Buttons -->
+        <div class="nav-buttons no-print">
+            <a href="#toc">📖 Table of Contents</a>
+            <a href="index.html">🏠 Main Index</a>
+            <button onclick="window.print()">🖨️ Print Book</button>
+        </div>
+
+        <!-- Cover Page -->
+        <div class="cover-page page-break" id="cover">
+            <h1>Machine Learning<br>Visual Compendium</h1>
+            <div class="subtitle">A Complete Visual Guide with Interactive Diagrams</div>
+            <div class="author">
+                <p><strong>Created by:</strong> Abhishek Kumar</p>
+                <p style="font-size: 0.8em; margin-top: 20px;">
+                    Inspired by "Hands-On Machine Learning with Scikit-Learn, Keras & TensorFlow"<br>
+                    by Aurélien Géron
+                </p>
+            </div>
+            <div class="edition">
+                Complete Edition - All 19 Chapters with Visualizations<br>
+                December 2025
+            </div>
+        </div>
+
+        <!-- Copyright Page -->
+        <div class="copyright-page page-break" id="copyright">
+            <h2>Copyright & Attribution</h2>
+            
+            <div class="highlight">
+                <strong>Copyright © 2025 Abhishek Kumar. All rights reserved.</strong>
+            </div>
+
+            <p><strong>Author/Creator:</strong> Abhishek Kumar</p>
+            <p><strong>Publication Date:</strong> December 2025</p>
+            <p><strong>Edition:</strong> First Edition - Complete Visual Compendium with Interactive Visualizations</p>
+
+            <h3>Attribution & Inspiration</h3>
+            <p>
+                This visual compendium is inspired by and based on concepts from 
+                <strong>"Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow (2nd Edition)"</strong> 
+                by <strong>Aurélien Géron</strong>, published by O'Reilly Media.
+            </p>
+
+            <p>
+                The original book by Aurélien Géron provides comprehensive coverage of machine learning 
+                concepts and practical implementations. This compendium transforms those concepts into 
+                interactive visual representations and educational materials.
+            </p>
+
+            <h3>Rights & Usage</h3>
+            <p>
+                <strong>All original visualizations, diagrams, interactive charts, and educational content 
+                in this compendium are created by and owned by Abhishek Kumar.</strong>
+            </p>
+
+            <p>
+                The conceptual frameworks, algorithms, and theoretical foundations are based on established 
+                machine learning principles as presented in Aurélien Géron's work and other academic sources.
+            </p>
+
+            <h3>Technologies Used</h3>
+            <p>
+                This book uses HTML5, CSS3, JavaScript, Chart.js for interactive visualizations, and Canvas API 
+                for custom diagrams. All visualizations are original creations by Abhishek Kumar.
+            </p>
+
+            <h3>Disclaimer</h3>
+            <p>
+                This is an educational resource created for learning purposes. While every effort has been 
+                made to ensure accuracy, the author makes no warranties about the completeness, reliability, 
+                or accuracy of this information.
+            </p>
+
+            <h3>Acknowledgments</h3>
+            <p>
+                Special thanks to Aurélien Géron for his outstanding work in making machine learning 
+                accessible through his comprehensive book. This visual compendium aims to complement 
+                traditional learning materials with interactive visual aids.
+            </p>
+
+            <p style="margin-top: 30px; font-style: italic;">
+                For educational and personal use. All visualizations and custom content © 2025 Abhishek Kumar.
+            </p>
+        </div>
+
+        <!-- Table of Contents -->
+        <div class="toc page-break" id="toc">
+            <h2>📖 Table of Contents</h2>
+            <p style="text-align: center; margin-bottom: 40px; font-style: italic;">
+                Click on any chapter to jump directly to its content with interactive visualizations
+            </p>
+
+            <div class="part-section">
+                <div class="part-title">Part I: The Fundamentals of Machine Learning</div>
+                <ul>
+                    <li><a href="#chapter1"><span class="chapter-number">Chapter 1</span>The Machine Learning Landscape</a></li>
+                    <li><a href="#chapter2"><span class="chapter-number">Chapter 2</span>End-to-End Machine Learning Project</a></li>
+                    <li><a href="#chapter3"><span class="chapter-number">Chapter 3</span>Classification</a></li>
+                    <li><a href="#chapter4"><span class="chapter-number">Chapter 4</span>Training Models</a></li>
+                    <li><a href="#chapter5"><span class="chapter-number">Chapter 5</span>Support Vector Machines</a></li>
+                    <li><a href="#chapter6"><span class="chapter-number">Chapter 6</span>Decision Trees</a></li>
+                    <li><a href="#chapter7"><span class="chapter-number">Chapter 7</span>Ensemble Learning and Random Forests</a></li>
+                    <li><a href="#chapter8"><span class="chapter-number">Chapter 8</span>Dimensionality Reduction</a></li>
+                    <li><a href="#chapter9"><span class="chapter-number">Chapter 9</span>Unsupervised Learning Techniques</a></li>
+                </ul>
+            </div>
+
+            <div class="part-section">
+                <div class="part-title">Part II: Neural Networks and Deep Learning</div>
+                <ul>
+                    <li><a href="#chapter10"><span class="chapter-number">Chapter 10</span>Introduction to Artificial Neural Networks with Keras</a></li>
+                    <li><a href="#chapter11"><span class="chapter-number">Chapter 11</span>Training Deep Neural Networks</a></li>
+                    <li><a href="#chapter12"><span class="chapter-number">Chapter 12</span>Custom Models and Training with TensorFlow</a></li>
+                    <li><a href="#chapter13"><span class="chapter-number">Chapter 13</span>Loading and Preprocessing Data with TensorFlow</a></li>
+                    <li><a href="#chapter14"><span class="chapter-number">Chapter 14</span>Deep Computer Vision Using Convolutional Neural Networks</a></li>
+                    <li><a href="#chapter15"><span class="chapter-number">Chapter 15</span>Processing Sequences Using RNNs and CNNs</a></li>
+                    <li><a href="#chapter16"><span class="chapter-number">Chapter 16</span>Natural Language Processing with RNNs and Attention</a></li>
+                    <li><a href="#chapter17"><span class="chapter-number">Chapter 17</span>Representation Learning and Generative Learning</a></li>
+                    <li><a href="#chapter18"><span class="chapter-number">Chapter 18</span>Reinforcement Learning</a></li>
+                    <li><a href="#chapter19"><span class="chapter-number">Chapter 19</span>Training and Deploying TensorFlow Models at Scale</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Chapters with iframes -->
+        <div id="chapters-container">
+            <!-- Chapter 1 -->
+            <div class="chapter-container page-break" id="chapter1">
+                <div class="chapter-nav no-print">
+                    <h3>Chapter 1: The Machine Learning Landscape</h3>
+                    <button onclick="scrollToSection('toc')">📖 Table of Contents</button>
+                    <button onclick="scrollToSection('chapter2')">Next Chapter →</button>
+                </div>
+                <iframe src="chapter1_ml_landscape.html" onload="resizeIframe(this)"></iframe>
+            </div>
+
+            <!-- Chapter 2 -->
+            <div class="chapter-container page-break" id="chapter2">
+                <div class="chapter-nav no-print">
+                    <h3>Chapter 2: End-to-End Machine Learning Project</h3>
+                    <button onclick="scrollToSection('chapter1')">← Previous</button>
+                    <button onclick="scrollToSection('toc')">📖 TOC</button>
+                    <button onclick="scrollToSection('chapter3')">Next →</button>
+                </div>
+                <iframe src="chapter2_end_to_end_project.html" onload="resizeIframe(this)"></iframe>
+            </div>
+
+            <!-- Chapter 3 -->
+            <div class="chapter-container page-break" id="chapter3">
+                <div class="chapter-nav no-print">
+                    <h3>Chapter 3: Classification</h3>
+                    <button onclick="scrollToSection('chapter2')">← Previous</button>
+                    <button onclick="scrollToSection('toc')">📖 TOC</button>
+                    <button onclick="scrollToSection('chapter4')">Next →</button>
+                </div>
+                <iframe src="chapter3_classification.html" onload="resizeIframe(this)"></iframe>
+            </div>
+
+            <!-- Chapter 4 -->
+            <div class="chapter-container page-break" id="chapter4">
+                <div class="chapter-nav no-print">
+                    <h3>Chapter 4: Training Models</h3>
+                    <button onclick="scrollToSection('chapter3')">← Previous</button>
+                    <button onclick="scrollToSection('toc')">📖 TOC</button>
+                    <button onclick="scrollToSection('chapter5')">Next →</button>
+                </div>
+                <iframe src="chapter4_training_models.html" onload="resizeIframe(this)"></iframe>
+            </div>
+
+            <!-- Chapter 5 -->
+            <div class="chapter-container page-break" id="chapter5">
+                <div class="chapter-nav no-print">
+                    <h3>Chapter 5: Support Vector Machines</h3>
+                    <button onclick="scrollToSection('chapter4')">← Previous</button>
+                    <button onclick="scrollToSection('toc')">📖 TOC</button>
+                    <button onclick="scrollToSection('chapter6')">Next →</button>
+                </div>
+                <iframe src="chapter5_svm.html" onload="resizeIframe(this)"></iframe>
+            </div>
+
+            <!-- Chapter 6 -->
+            <div class="chapter-container page-break" id="chapter6">
+                <div class="chapter-nav no-print">
+                    <h3>Chapter 6: Decision Trees</h3>
+                    <button onclick="scrollToSection('chapter5')">← Previous</button>
+                    <button onclick="scrollToSection('toc')">📖 TOC</button>
+                    <button onclick="scrollToSection('chapter7')">Next →</button>
+                </div>
+                <iframe src="chapter6_decision_trees.html" onload="resizeIframe(this)"></iframe>
+            </div>
+
+            <!-- Chapter 7 -->
+            <div class="chapter-container page-break" id="chapter7">
+                <div class="chapter-nav no-print">
+                    <h3>Chapter 7: Ensemble Learning and Random Forests</h3>
+                    <button onclick="scrollToSection('chapter6')">← Previous</button>
+                    <button onclick="scrollToSection('toc')">📖 TOC</button>
+                    <button onclick="scrollToSection('chapter8')">Next →</button>
+                </div>
+                <iframe src="chapter7_ensemble_learning.html" onload="resizeIframe(this)"></iframe>
+            </div>
+
+            <!-- Chapter 8 -->
+            <div class="chapter-container page-break" id="chapter8">
+                <div class="chapter-nav no-print">
+                    <h3>Chapter 8: Dimensionality Reduction</h3>
+                    <button onclick="scrollToSection('chapter7')">← Previous</button>
+                    <button onclick="scrollToSection('toc')">📖 TOC</button>
+                    <button onclick="scrollToSection('chapter9')">Next →</button>
+                </div>
+                <iframe src="chapter8_dimensionality_reduction.html" onload="resizeIframe(this)"></iframe>
+            </div>
+
+            <!-- Chapter 9 -->
+            <div class="chapter-container page-break" id="chapter9">
+                <div class="chapter-nav no-print">
+                    <h3>Chapter 9: Unsupervised Learning Techniques</h3>
+                    <button onclick="scrollToSection('chapter8')">← Previous</button>
+                    <button onclick="scrollToSection('toc')">📖 TOC</button>
+                    <button onclick="scrollToSection('chapter10')">Next →</button>
+                </div>
+                <iframe src="chapter9_unsupervised_learning.html" onload="resizeIframe(this)"></iframe>
+            </div>
+
+            <!-- Chapter 10 -->
+            <div class="chapter-container page-break" id="chapter10">
+                <div class="chapter-nav no-print">
+                    <h3>Chapter 10: Introduction to Artificial Neural Networks with Keras</h3>
+                    <button onclick="scrollToSection('chapter9')">← Previous</button>
+                    <button onclick="scrollToSection('toc')">📖 TOC</button>
+                    <button onclick="scrollToSection('chapter11')">Next →</button>
+                </div>
+                <iframe src="chapter10_neural_networks.html" onload="resizeIframe(this)"></iframe>
+            </div>
+
+            <!-- Chapter 11 -->
+            <div class="chapter-container page-break" id="chapter11">
+                <div class="chapter-nav no-print">
+                    <h3>Chapter 11: Training Deep Neural Networks</h3>
+                    <button onclick="scrollToSection('chapter10')">← Previous</button>
+                    <button onclick="scrollToSection('toc')">📖 TOC</button>
+                    <button onclick="scrollToSection('chapter12')">Next →</button>
+                </div>
+                <iframe src="chapter11_training_deep_nn.html" onload="resizeIframe(this)"></iframe>
+            </div>
+
+            <!-- Chapter 12 -->
+            <div class="chapter-container page-break" id="chapter12">
+                <div class="chapter-nav no-print">
+                    <h3>Chapter 12: Custom Models and Training with TensorFlow</h3>
+                    <button onclick="scrollToSection('chapter11')">← Previous</button>
+                    <button onclick="scrollToSection('toc')">📖 TOC</button>
+                    <button onclick="scrollToSection('chapter13')">Next →</button>
+                </div>
+                <iframe src="chapter12_custom_models.html" onload="resizeIframe(this)"></iframe>
+            </div>
+
+            <!-- Chapter 13 -->
+            <div class="chapter-container page-break" id="chapter13">
+                <div class="chapter-nav no-print">
+                    <h3>Chapter 13: Loading and Preprocessing Data with TensorFlow</h3>
+                    <button onclick="scrollToSection('chapter12')">← Previous</button>
+                    <button onclick="scrollToSection('toc')">📖 TOC</button>
+                    <button onclick="scrollToSection('chapter14')">Next →</button>
+                </div>
+                <iframe src="chapter13_data_preprocessing.html" onload="resizeIframe(this)"></iframe>
+            </div>
+
+            <!-- Chapter 14 -->
+            <div class="chapter-container page-break" id="chapter14">
+                <div class="chapter-nav no-print">
+                    <h3>Chapter 14: Deep Computer Vision Using CNNs</h3>
+                    <button onclick="scrollToSection('chapter13')">← Previous</button>
+                    <button onclick="scrollToSection('toc')">📖 TOC</button>
+                    <button onclick="scrollToSection('chapter15')">Next →</button>
+                </div>
+                <iframe src="chapter14_cnns.html" onload="resizeIframe(this)"></iframe>
+            </div>
+
+            <!-- Chapter 15 -->
+            <div class="chapter-container page-break" id="chapter15">
+                <div class="chapter-nav no-print">
+                    <h3>Chapter 15: Processing Sequences Using RNNs and CNNs</h3>
+                    <button onclick="scrollToSection('chapter14')">← Previous</button>
+                    <button onclick="scrollToSection('toc')">📖 TOC</button>
+                    <button onclick="scrollToSection('chapter16')">Next →</button>
+                </div>
+                <iframe src="chapter15_rnns.html" onload="resizeIframe(this)"></iframe>
+            </div>
+
+            <!-- Chapter 16 -->
+            <div class="chapter-container page-break" id="chapter16">
+                <div class="chapter-nav no-print">
+                    <h3>Chapter 16: Natural Language Processing with RNNs and Attention</h3>
+                    <button onclick="scrollToSection('chapter15')">← Previous</button>
+                    <button onclick="scrollToSection('toc')">📖 TOC</button>
+                    <button onclick="scrollToSection('chapter17')">Next →</button>
+                </div>
+                <iframe src="chapter16_nlp_attention.html" onload="resizeIframe(this)"></iframe>
+            </div>
+
+            <!-- Chapter 17 -->
+            <div class="chapter-container page-break" id="chapter17">
+                <div class="chapter-nav no-print">
+                    <h3>Chapter 17: Representation Learning and Generative Learning</h3>
+                    <button onclick="scrollToSection('chapter16')">← Previous</button>
+                    <button onclick="scrollToSection('toc')">📖 TOC</button>
+                    <button onclick="scrollToSection('chapter18')">Next →</button>
+                </div>
+                <iframe src="chapter17_autoencoders_gans.html" onload="resizeIframe(this)"></iframe>
+            </div>
+    <script>
+        // ============================================
+        // INVISIBLE WATERMARK & COPYRIGHT PROTECTION
+        // ============================================
+        // Copyright © 2025 Abhishek Kumar
+        // Document ID: ML-VISUAL-COMPENDIUM-ABHISHEK-KUMAR-2025
+        // All Rights Reserved
+        // ============================================
+        
+        (function() {
+            'use strict';
+            
+            // Console watermark
+            const watermarkStyle = [
+                'color: #667eea',
+                'font-size: 16px',
+                'font-weight: bold',
+                'text-shadow: 2px 2px 4px rgba(0,0,0,0.2)'
+            ].join(';');
+            
+            const copyrightStyle = [
+                'color: #333',
+                'font-size: 12px',
+                'font-weight: normal'
+            ].join(';');
+            
+            console.log('%c━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', watermarkStyle);
+            console.log('%c    Machine Learning Visual Compendium', watermarkStyle);
+            console.log('%c━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', watermarkStyle);
+            console.log('%c\n📚 Created by: Abhishek Kumar', copyrightStyle);
+            console.log('%c© 2025 Abhishek Kumar. All rights reserved.', copyrightStyle);
+            console.log('%c\n⚠️  COPYRIGHT NOTICE:', copyrightStyle);
+            console.log('%cThis work is protected by copyright law.', copyrightStyle);
+            console.log('%cUnauthorized reproduction, distribution, or modification', copyrightStyle);
+            console.log('%cis strictly prohibited without explicit written permission.', copyrightStyle);
+            console.log('%c\n✨ Inspired by: "Hands-On Machine Learning" by Aurélien Géron', copyrightStyle);
+            console.log('%c🔗 GitHub: @yaduabhi', copyrightStyle);
+            console.log('%c\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n', watermarkStyle);
+            
+            // Hidden watermark in document properties
+            if (typeof Object.defineProperty === 'function') {
+                try {
+                    Object.defineProperty(document, 'watermark', {
+                        value: {
+                            author: 'Abhishek Kumar',
+                            copyright: '© 2025 Abhishek Kumar',
+                            timestamp: '2025-12-12',
+                            id: 'ABHISHEK-KUMAR-ML-COMPENDIUM-2025',
+                            fingerprint: 'AK-19CH-VISUAL-2025-DEC',
+                            license: 'All Rights Reserved',
+                            contact: 'github.com/yaduabhi'
+                        },
+                        writable: false,
+                        configurable: false,
+                        enumerable: false
+                    });
+                } catch(e) {}
+            }
+            
+            // Add watermark to localStorage
+            try {
+                localStorage.setItem('ml_compendium_copyright', JSON.stringify({
+                    author: 'Abhishek Kumar',
+                    copyright: '© 2025 Abhishek Kumar. All rights reserved.',
+                    created: '2025-12-12',
+                    documentId: 'ML-VISUAL-COMPENDIUM-AK-2025',
+                    chapters: 19,
+                    fingerprint: 'ABHISHEK_KUMAR_COPYRIGHT_PROTECTED'
+                }));
+            } catch(e) {}
+            
+            // Prevent right-click context menu (optional - can be removed if too restrictive)
+            // document.addEventListener('contextmenu', function(e) {
+            //     e.preventDefault();
+            //     console.log('%c⚠️ Copyright Protected Content - © 2025 Abhishek Kumar', 'color: red; font-weight: bold;');
+            //     return false;
+            // });
+            
+            // Add invisible canvas watermark
+            function addCanvasWatermark() {
+                const canvas = document.createElement('canvas');
+                canvas.width = 1;
+                canvas.height = 1;
+                canvas.style.display = 'none';
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = 'rgba(102, 126, 234, 0.01)';
+                ctx.fillText('© 2025 Abhishek Kumar', 0, 0);
+                document.body.appendChild(canvas);
+                canvas.setAttribute('data-watermark', 'ABHISHEK_KUMAR_COPYRIGHT_2025');
+            }
+            
+            // Add watermark on load
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', addCanvasWatermark);
+            } else {
+                addCanvasWatermark();
+            }
+            
+            // Add custom document property
+            document.title += ' - © Abhishek Kumar';
+            
+        })();
+        
+        // Smooth scrolling to sections
+        function scrollToSection(id) {ner page-break" id="chapter18">
+                <div class="chapter-nav no-print">
+                    <h3>Chapter 18: Reinforcement Learning</h3>
+                    <button onclick="scrollToSection('chapter17')">← Previous</button>
+                    <button onclick="scrollToSection('toc')">📖 TOC</button>
+                    <button onclick="scrollToSection('chapter19')">Next →</button>
+                </div>
+                <iframe src="chapter18_reinforcement_learning.html" onload="resizeIframe(this)"></iframe>
+            </div>
+
+            <!-- Chapter 19 -->
+            <div class="chapter-container page-break" id="chapter19">
+                <div class="chapter-nav no-print">
+                    <h3>Chapter 19: Training and Deploying TensorFlow Models at Scale</h3>
+                    <button onclick="scrollToSection('chapter18')">← Previous</button>
+                    <button onclick="scrollToSection('toc')">📖 TOC</button>
+                    <button onclick="scrollToSection('cover')">🔝 Back to Top</button>
+                </div>
+                <iframe src="chapter19_deployment_scale.html" onload="resizeIframe(this)"></iframe>
+            </div>
+        </div>
+
+        <!-- Conclusion -->
+        <div class="copyright-page page-break">
+            <h2>Conclusion</h2>
+            <p>
+                <strong>Congratulations!</strong> You've completed the Machine Learning Visual Compendium with 
+                all 19 chapters and over 100 interactive visualizations.
+            </p>
+            <p>
+                This journey has taken you from fundamental machine learning concepts through advanced deep 
+                learning architectures to production deployment strategies. All the visualizations and interactive 
+                content you've experienced are original creations designed to make complex concepts accessible.
+            </p>
+            <h3>What You've Accomplished</h3>
+            <ul style="margin-left: 30px; line-height: 2;">
+                <li>Mastered foundational ML concepts and algorithms</li>
+                <li>Explored classification, regression, and clustering techniques</li>
+                <li>Understood neural networks and deep learning architectures</li>
+                <li>Learned CNNs for computer vision and RNNs for sequences</li>
+                <li>Discovered transformers, attention mechanisms, and NLP</li>
+                <li>Explored generative models and reinforcement learning</li>
+                <li>Gained insights into production ML deployment</li>
+            </ul>
+            <p style="margin-top: 30px; font-weight: bold; color: #667eea;">
+                Keep learning, keep building, and keep pushing the boundaries of what's possible with AI!
+            </p>
+            <p style="margin-top: 40px; text-align: center; font-style: italic;">
+                Copyright © 2025 Abhishek Kumar. All rights reserved.<br>
+                Inspired by Aurélien Géron's "Hands-On Machine Learning"
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Smooth scrolling to sections
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // Resize iframe to fit content
+        function resizeIframe(iframe) {
+            try {
+                iframe.style.height = iframe.contentWindow.document.documentElement.scrollHeight + 'px';
+            } catch (e) {
+                // If cross-origin, set a default height
+                iframe.style.height = '1000px';
+            }
+        }
+
+        // Add loading indicator
+        document.addEventListener('DOMContentLoaded', function() {
+            const iframes = document.querySelectorAll('iframe');
+            iframes.forEach(iframe => {
+                const container = iframe.parentElement;
+                const loading = document.createElement('div');
+                loading.className = 'loading';
+                loading.textContent = 'Loading chapter';
+                container.insertBefore(loading, iframe);
+                
+                iframe.addEventListener('load', function() {
+                    loading.remove();
+                    resizeIframe(iframe);
+                });
+            });
+        });
+
+        // Handle print
+        window.addEventListener('beforeprint', function() {
+            document.title = 'Machine Learning Visual Compendium - Abhishek Kumar';
+        });
+
+        // Lazy loading for iframes (optional performance optimization)
+        if ('IntersectionObserver' in window) {
+            const iframeObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const iframe = entry.target;
+                        if (!iframe.src && iframe.dataset.src) {
+                            iframe.src = iframe.dataset.src;
+                        }
+                    }
+                });
+            }, { rootMargin: '50px' });
+
+            document.querySelectorAll('iframe[data-src]').forEach(iframe => {
+                iframeObserver.observe(iframe);
+            });
+        }
+    </script>
+</body>
+</html>

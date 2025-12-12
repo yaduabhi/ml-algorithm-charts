@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hands-On Machine Learning - First 10 Chapters Visualization</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .controls {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .controls label {
+            margin-right: 15px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .controls select, .controls button {
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        .controls button {
+            background: #667eea;
+            color: white;
+            border: none;
+            transition: background 0.3s;
+        }
+
+        .controls button:hover {
+            background: #5568d3;
+        }
+
+        #visualization {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            padding: 20px;
+            min-height: 800px;
+        }
+
+        .node circle {
+            cursor: pointer;
+            stroke: #fff;
+            stroke-width: 3px;
+            transition: all 0.3s;
+        }
+
+        .node circle:hover {
+            stroke-width: 5px;
+            filter: brightness(1.1);
+        }
+
+        .node text {
+            font-size: 12px;
+            font-weight: 500;
+            pointer-events: none;
+        }
+
+        .link {
+            fill: none;
+            stroke: #999;
+            stroke-opacity: 0.6;
+            stroke-width: 2px;
+        }
+
+        .tooltip {
+            position: absolute;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            border-radius: 8px;
+            pointer-events: none;
+            font-size: 13px;
+            max-width: 300px;
+            line-height: 1.5;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            z-index: 1000;
+            display: none;
+        }
+
+        .legend {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .legend h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .legend-item {
+            display: inline-block;
+            margin-right: 20px;
+            margin-bottom: 10px;
+        }
+
+        .legend-color {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        .info-panel {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .info-panel h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .info-panel ul {
+            padding-left: 20px;
+        }
+
+        .info-panel li {
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📚 Hands-On Machine Learning with Scikit-Learn, Keras & TensorFlow</h1>
+        <p>Visual Concept Map: Chapters 1-10 by Aurélien Géron</p>
+    </div>
+
+    <div class="container">
+        <div class="controls">
+            <label for="viewType">View Type:</label>
+            <select id="viewType">
+                <option value="tree">Tree View</option>
+                <option value="radial">Radial View</option>
+                <option value="cluster">Cluster View</option>
+            </select>
+            
+            <button id="expandAll">Expand All</button>
+            <button id="collapseAll">Collapse All</button>
+            <button id="resetZoom">Reset Zoom</button>
+        </div>
+
+        <div id="visualization"></div>
+        <div class="tooltip" id="tooltip"></div>
+
+        <div class="legend">
+            <h3>🎨 Color Legend</h3>
+            <div class="legend-item">
+                <span class="legend-color" style="background: #ff6b6b;"></span>
+                <span>Part/Section</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color" style="background: #4ecdc4;"></span>
+                <span>Chapter</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color" style="background: #45b7d1;"></span>
+                <span>Main Concept</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color" style="background: #96ceb4;"></span>
+                <span>Technique/Method</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color" style="background: #ffeaa7;"></span>
+                <span>Visualization/Detail</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data structure representing the book concepts
+        const data = {
+            name: "Hands-On ML",
+            type: "root",
+            children: [
+                {
+                    name: "Part I: Fundamentals",
+                    type: "part",
+                    children: [
+                        {
+                            name: "Ch 1: ML Landscape",
+                            type: "chapter",
+                            description: "Establishes ML definition and fundamental concepts",
+                            children: [
+                                {
+                                    name: "Supervised Learning",
+                                    type: "concept",
+                                    description: "Training with labeled data",
+                                    children: [
+                                        { name: "Classification", type: "technique", description: "Spam filters, image recognition" },
+                                        { name: "Regression", type: "technique", description: "Predicting numeric values" }
+                                    ]
+                                },
+                                {
+                                    name: "Unsupervised Learning",
+                                    type: "concept",
+                                    description: "Training with unlabeled data",
+                                    children: [
+                                        { name: "Clustering", type: "technique", description: "Detecting groups in data" },
+                                        { name: "Visualization", type: "technique", description: "t-SNE, dimensionality reduction" },
+                                        { name: "Dimensionality Reduction", type: "technique", description: "Reducing feature space" }
+                                    ]
+                                },
+                                {
+                                    name: "Learning Approaches",
+                                    type: "concept",
+                                    children: [
+                                        { name: "Batch Learning", type: "technique", description: "Train on all data at once (offline)" },
+                                        { name: "Online Learning", type: "technique", description: "Train incrementally" },
+                                        { name: "Instance-Based", type: "technique", description: "Learning by heart (compare to known examples)" },
+                                        { name: "Model-Based", type: "technique", description: "Build predictive model" }
+                                    ]
+                                },
+                                {
+                                    name: "Challenges",
+                                    type: "concept",
+                                    children: [
+                                        { name: "Insufficient Data", type: "detail", description: "Need enough training examples" },
+                                        { name: "Overfitting", type: "detail", description: "Performs well on training, poor on test" },
+                                        { name: "Underfitting", type: "detail", description: "Model too simple" },
+                                        { name: "Poor Quality Data", type: "detail", description: "Noisy or missing values" }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            name: "Ch 2: End-to-End Project",
+                            type: "chapter",
+                            description: "Real-world ML pipeline using California Housing dataset",
+                            children: [
+                                {
+                                    name: "Pipeline Components",
+                                    type: "concept",
+                                    children: [
+                                        { name: "Data Fetching", type: "technique" },
+                                        { name: "Data Preparation", type: "technique" },
+                                        { name: "Model Training", type: "technique" },
+                                        { name: "Model Evaluation", type: "technique" }
+                                    ]
+                                },
+                                {
+                                    name: "Performance Measures",
+                                    type: "concept",
+                                    children: [
+                                        { name: "RMSE", type: "technique", description: "Root Mean Square Error - sensitive to outliers" },
+                                        { name: "MAE", type: "technique", description: "Mean Absolute Error - robust to outliers" }
+                                    ]
+                                },
+                                {
+                                    name: "Data Splitting",
+                                    type: "concept",
+                                    children: [
+                                        { name: "Test Set", type: "technique", description: "Avoid data snooping bias" },
+                                        { name: "Stratified Sampling", type: "technique", description: "Representative test set" }
+                                    ]
+                                },
+                                {
+                                    name: "Feature Engineering",
+                                    type: "concept",
+                                    children: [
+                                        { name: "New Attributes", type: "technique", description: "e.g., rooms per household" },
+                                        { name: "One-Hot Encoding", type: "technique", description: "Handle categorical data" }
+                                    ]
+                                },
+                                {
+                                    name: "Key Visualizations",
+                                    type: "visualization",
+                                    children: [
+                                        { name: "Geographical Scatterplot", type: "detail", description: "Population & house values heatmap" },
+                                        { name: "Histograms", type: "detail", description: "Distribution of features" }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            name: "Ch 3: Classification",
+                            type: "chapter",
+                            description: "Classification using MNIST dataset",
+                            children: [
+                                {
+                                    name: "Binary Classifiers",
+                                    type: "concept",
+                                    description: "Two-class distinction",
+                                    children: [
+                                        { name: "Example: 5 vs not-5", type: "detail" }
+                                    ]
+                                },
+                                {
+                                    name: "Performance Metrics",
+                                    type: "concept",
+                                    children: [
+                                        { name: "Confusion Matrix", type: "technique", description: "TP, TN, FP, FN counts" },
+                                        { name: "Precision", type: "technique", description: "Accuracy of positive predictions" },
+                                        { name: "Recall", type: "technique", description: "Ratio of positives detected" },
+                                        { name: "F1 Score", type: "technique", description: "Harmonic mean of precision & recall" },
+                                        { name: "ROC Curve", type: "technique", description: "TPR vs FPR, AUC comparison" }
+                                    ]
+                                },
+                                {
+                                    name: "Multiclass Classification",
+                                    type: "concept",
+                                    children: [
+                                        { name: "OvR (One-vs-Rest)", type: "technique" },
+                                        { name: "OvO (One-vs-One)", type: "technique" }
+                                    ]
+                                },
+                                {
+                                    name: "Key Visualizations",
+                                    type: "visualization",
+                                    children: [
+                                        { name: "Precision/Recall Curve", type: "detail" },
+                                        { name: "Confusion Matrix Image", type: "detail" }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            name: "Ch 4: Training Models",
+                            type: "chapter",
+                            description: "Mathematics behind training algorithms",
+                            children: [
+                                {
+                                    name: "Linear Regression",
+                                    type: "concept",
+                                    children: [
+                                        { name: "Normal Equation", type: "technique", description: "Closed-form solution" },
+                                        { name: "Gradient Descent", type: "technique", description: "Iterative optimization" },
+                                        { name: "Batch GD", type: "detail", description: "Uses full training set" },
+                                        { name: "Stochastic GD", type: "detail", description: "Uses one instance" },
+                                        { name: "Mini-batch GD", type: "detail", description: "Uses small sets" }
+                                    ]
+                                },
+                                {
+                                    name: "Polynomial Regression",
+                                    type: "concept",
+                                    description: "Fit nonlinear data"
+                                },
+                                {
+                                    name: "Learning Curves",
+                                    type: "concept",
+                                    description: "Diagnose overfitting/underfitting"
+                                },
+                                {
+                                    name: "Regularized Models",
+                                    type: "concept",
+                                    description: "Constrain weights to reduce overfitting",
+                                    children: [
+                                        { name: "Ridge Regression", type: "technique", description: "ℓ2 norm penalty" },
+                                        { name: "Lasso Regression", type: "technique", description: "ℓ1 norm, eliminates features" },
+                                        { name: "Elastic Net", type: "technique", description: "Mix of Ridge & Lasso" }
+                                    ]
+                                },
+                                {
+                                    name: "Logistic Regression",
+                                    type: "concept",
+                                    description: "Classification via sigmoid function"
+                                },
+                                {
+                                    name: "Key Visualizations",
+                                    type: "visualization",
+                                    children: [
+                                        { name: "Gradient Descent Path", type: "detail", description: "Walking down mountain" },
+                                        { name: "Bias/Variance Trade-off", type: "detail" }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            name: "Ch 5: Support Vector Machines",
+                            type: "chapter",
+                            description: "Powerful classification & regression models",
+                            children: [
+                                {
+                                    name: "Linear SVM",
+                                    type: "concept",
+                                    children: [
+                                        { name: "Hard Margin", type: "technique", description: "No margin violations" },
+                                        { name: "Soft Margin", type: "technique", description: "Allows some violations" },
+                                        { name: "Support Vectors", type: "detail", description: "Instances on margin edge" }
+                                    ]
+                                },
+                                {
+                                    name: "Nonlinear SVM",
+                                    type: "concept",
+                                    children: [
+                                        { name: "Kernel Trick", type: "technique", description: "Map to higher dimensions" },
+                                        { name: "Polynomial Kernel", type: "detail" },
+                                        { name: "Gaussian RBF Kernel", type: "detail" }
+                                    ]
+                                },
+                                {
+                                    name: "SVM Regression",
+                                    type: "concept",
+                                    description: "Fit instances on the street"
+                                },
+                                {
+                                    name: "Key Visualizations",
+                                    type: "visualization",
+                                    children: [
+                                        { name: "Large Margin Plot", type: "detail", description: "Decision boundary & street" },
+                                        { name: "Kernel Trick 3D", type: "detail", description: "2D → 3D projection" }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            name: "Ch 6: Decision Trees",
+                            type: "chapter",
+                            description: "Versatile classification & regression",
+                            children: [
+                                {
+                                    name: "CART Algorithm",
+                                    type: "concept",
+                                    description: "Classification And Regression Trees"
+                                },
+                                {
+                                    name: "Impurity Measures",
+                                    type: "concept",
+                                    children: [
+                                        { name: "Gini Impurity", type: "technique", description: "Default, faster" },
+                                        { name: "Entropy", type: "technique", description: "More balanced trees" }
+                                    ]
+                                },
+                                {
+                                    name: "Regularization",
+                                    type: "concept",
+                                    description: "Prevent overfitting",
+                                    children: [
+                                        { name: "max_depth", type: "detail" },
+                                        { name: "min_samples_split", type: "detail" },
+                                        { name: "min_samples_leaf", type: "detail" }
+                                    ]
+                                },
+                                {
+                                    name: "Characteristics",
+                                    type: "concept",
+                                    children: [
+                                        { name: "Nonparametric", type: "detail" },
+                                        { name: "Instability", type: "detail", description: "Sensitive to data variations" }
+                                    ]
+                                },
+                                {
+                                    name: "Key Visualizations",
+                                    type: "visualization",
+                                    children: [
+                                        { name: "Iris Decision Tree", type: "detail", description: "Flowchart diagram" },
+                                        { name: "Decision Boundaries", type: "detail", description: "Rectangular regions" }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            name: "Ch 7: Ensemble Learning",
+                            type: "chapter",
+                            description: "Aggregate predictions for better results",
+                            children: [
+                                {
+                                    name: "Voting Classifiers",
+                                    type: "concept",
+                                    children: [
+                                        { name: "Hard Voting", type: "technique", description: "Majority vote" },
+                                        { name: "Soft Voting", type: "technique", description: "Averaged probabilities" }
+                                    ]
+                                },
+                                {
+                                    name: "Bagging & Pasting",
+                                    type: "concept",
+                                    children: [
+                                        { name: "Bagging", type: "technique", description: "Sampling with replacement" },
+                                        { name: "Pasting", type: "technique", description: "Sampling without replacement" }
+                                    ]
+                                },
+                                {
+                                    name: "Random Forests",
+                                    type: "concept",
+                                    description: "Ensemble of Decision Trees with extra randomness"
+                                },
+                                {
+                                    name: "Boosting",
+                                    type: "concept",
+                                    description: "Sequential training correcting predecessors",
+                                    children: [
+                                        { name: "AdaBoost", type: "technique", description: "Weights underfitted instances" },
+                                        { name: "Gradient Boosting", type: "technique", description: "Fits residual errors" }
+                                    ]
+                                },
+                                {
+                                    name: "Stacking",
+                                    type: "concept",
+                                    description: "Train blender model for aggregation"
+                                },
+                                {
+                                    name: "Key Visualizations",
+                                    type: "visualization",
+                                    children: [
+                                        { name: "AdaBoost Diagram", type: "detail", description: "Sequential weight updates" },
+                                        { name: "Gradient Boosting Plot", type: "detail", description: "Sequential improvement" }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            name: "Ch 8: Dimensionality Reduction",
+                            type: "chapter",
+                            description: "Combat curse of dimensionality",
+                            children: [
+                                {
+                                    name: "Curse of Dimensionality",
+                                    type: "concept",
+                                    description: "High-dim data is sparse & expensive"
+                                },
+                                {
+                                    name: "Projection",
+                                    type: "concept",
+                                    description: "Project onto lower-dimensional subspace"
+                                },
+                                {
+                                    name: "Manifold Learning",
+                                    type: "concept",
+                                    description: "Model the manifold of training instances"
+                                },
+                                {
+                                    name: "PCA",
+                                    type: "concept",
+                                    description: "Principal Component Analysis",
+                                    children: [
+                                        { name: "SVD", type: "technique", description: "Singular Value Decomposition" },
+                                        { name: "Variance Preservation", type: "detail" }
+                                    ]
+                                },
+                                {
+                                    name: "Other Techniques",
+                                    type: "concept",
+                                    children: [
+                                        { name: "LLE", type: "technique", description: "Locally Linear Embedding" },
+                                        { name: "Kernel PCA", type: "technique" }
+                                    ]
+                                },
+                                {
+                                    name: "Key Visualizations",
+                                    type: "visualization",
+                                    children: [
+                                        { name: "Swiss Roll", type: "detail", description: "3D rolled dataset" },
+                                        { name: "Explained Variance", type: "detail", description: "Cumulative variance curve" }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            name: "Ch 9: Unsupervised Learning",
+                            type: "chapter",
+                            description: "Clustering, anomaly detection, density estimation",
+                            children: [
+                                {
+                                    name: "K-Means",
+                                    type: "concept",
+                                    description: "Find centroids, assign to closest",
+                                    children: [
+                                        { name: "Elbow Rule", type: "technique", description: "Plot inertia to find k" },
+                                        { name: "Silhouette Score", type: "technique", description: "Cluster density & separation" }
+                                    ]
+                                },
+                                {
+                                    name: "DBSCAN",
+                                    type: "concept",
+                                    description: "Density-based clustering",
+                                    children: [
+                                        { name: "Arbitrary Shapes", type: "detail" },
+                                        { name: "Robust to Outliers", type: "detail" }
+                                    ]
+                                },
+                                {
+                                    name: "Gaussian Mixtures (GMM)",
+                                    type: "concept",
+                                    description: "Probabilistic model with mixture of Gaussians",
+                                    children: [
+                                        { name: "Density Estimation", type: "technique" },
+                                        { name: "Anomaly Detection", type: "technique" }
+                                    ]
+                                },
+                                {
+                                    name: "Key Visualizations",
+                                    type: "visualization",
+                                    children: [
+                                        { name: "Voronoi Tessellation", type: "detail", description: "K-Means boundaries" },
+                                        { name: "Silhouette Diagram", type: "detail", description: "Knife-shape plots" }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    name: "Part II: Neural Networks",
+                    type: "part",
+                    children: [
+                        {
+                            name: "Ch 10: ANNs with Keras",
+                            type: "chapter",
+                            description: "Introduction to Deep Learning",
+                            children: [
+                                {
+                                    name: "The Perceptron",
+                                    type: "concept",
+                                    description: "Simple ANN with Threshold Logic Unit",
+                                    children: [
+                                        { name: "TLU", type: "detail", description: "Threshold Logic Unit" },
+                                        { name: "Linear Binary Classification", type: "detail" }
+                                    ]
+                                },
+                                {
+                                    name: "Multilayer Perceptron (MLP)",
+                                    type: "concept",
+                                    description: "Feedforward neural network with hidden layers",
+                                    children: [
+                                        { name: "Hidden Layers", type: "detail", description: "Stacked TLUs" },
+                                        { name: "Solves XOR", type: "detail" }
+                                    ]
+                                },
+                                {
+                                    name: "Backpropagation",
+                                    type: "concept",
+                                    description: "Training algorithm using chain rule & gradient descent"
+                                },
+                                {
+                                    name: "Activation Functions",
+                                    type: "concept",
+                                    description: "Introduce nonlinearity",
+                                    children: [
+                                        { name: "Sigmoid", type: "technique", description: "S-shaped, outputs 0-1" },
+                                        { name: "ReLU", type: "technique", description: "max(0,z), fast & effective" },
+                                        { name: "Softmax", type: "technique", description: "Multiclass output layer" },
+                                        { name: "Tanh", type: "technique", description: "Outputs -1 to 1" }
+                                    ]
+                                },
+                                {
+                                    name: "Keras APIs",
+                                    type: "concept",
+                                    children: [
+                                        { name: "Sequential API", type: "technique", description: "Simple layer stacks" },
+                                        { name: "Functional API", type: "technique", description: "Complex topologies" },
+                                        { name: "Subclassing API", type: "technique", description: "Dynamic behaviors" }
+                                    ]
+                                },
+                                {
+                                    name: "Key Visualizations",
+                                    type: "visualization",
+                                    children: [
+                                        { name: "Biological Neuron", type: "detail", description: "Cell body, dendrites, axon" },
+                                        { name: "MLP Architecture", type: "detail", description: "Input, hidden, output layers" },
+                                        { name: "Activation Function Graphs", type: "detail", description: "Step, Sigmoid, Tanh, ReLU" }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        };
+
+        // Color scheme based on node type
+        const colorScheme = {
+            root: '#2c3e50',
+            part: '#ff6b6b',
+            chapter: '#4ecdc4',
+            concept: '#45b7d1',
+            technique: '#96ceb4',
+            detail: '#ffeaa7',
+            visualization: '#dfe6e9'
+        };
+
+        // Dimensions
+        const width = 1360;
+        const height = 800;
+        let currentView = 'tree';
+
+        // Create SVG
+        const svg = d3.select('#visualization')
+            .append('svg')
+            .attr('width', width)
+            .attr('height', height)
+            .call(d3.zoom()
+                .scaleExtent([0.1, 3])
+                .on('zoom', (event) => {
+                    g.attr('transform', event.transform);
+                }));
+
+        const g = svg.append('g');
+
+        // Tooltip
+        const tooltip = d3.select('#tooltip');
+
+        // Create tree layout
+        function createTreeLayout() {
+            const treeLayout = d3.tree().size([height - 100, width - 300]);
+            const root = d3.hierarchy(data);
+            
+            root.descendants().forEach(d => {
+                d._children = d.children;
+                if (d.depth > 2) d.children = null;
+            });
+
+            treeLayout(root);
+            return root;
+        }
+
+        // Create radial layout
+        function createRadialLayout() {
+            const radius = Math.min(width, height) / 2 - 100;
+            const treeLayout = d3.tree()
+                .size([2 * Math.PI, radius])
+                .separation((a, b) => (a.parent == b.parent ? 1 : 2) / a.depth);
+
+            const root = d3.hierarchy(data);
+            
+            root.descendants().forEach(d => {
+                d._children = d.children;
+                if (d.depth > 2) d.children = null;
+            });
+
+            treeLayout(root);
+            
+            root.descendants().forEach(d => {
+                d.x0 = d.x;
+                d.y0 = d.y;
+            });
+            
+            return root;
+        }
+
+        // Create cluster layout
+        function createClusterLayout() {
+            const clusterLayout = d3.cluster().size([height - 100, width - 300]);
+            const root = d3.hierarchy(data);
+            
+            root.descendants().forEach(d => {
+                d._children = d.children;
+                if (d.depth > 2) d.children = null;
+            });
+
+            clusterLayout(root);
+            return root;
+        }
+
+        let root = createTreeLayout();
+
+        // Update visualization
+        function update(source) {
+            const duration = 750;
+
+            if (currentView === 'tree' || currentView === 'cluster') {
+                updateTreeView(source, duration);
+            } else if (currentView === 'radial') {
+                updateRadialView(source, duration);
+            }
+        }
+
+        // Tree view update
+        function updateTreeView(source, duration) {
+            const nodes = root.descendants();
+            const links = root.links();
+
+            nodes.forEach((d, i) => {
+                d.x = d.x;
+                d.y = d.depth * 180;
+            });
+
+            // Update nodes
+            const node = g.selectAll('.node')
+                .data(nodes, d => d.id || (d.id = ++i));
+
+            const nodeEnter = node.enter().append('g')
+                .attr('class', 'node')
+                .attr('transform', d => `translate(${source.y0 || 0},${source.x0 || 0})`)
+                .on('click', click)
+                .on('mouseover', showTooltip)
+                .on('mouseout', hideTooltip);
+
+            nodeEnter.append('circle')
+                .attr('r', 6)
+                .style('fill', d => d._children ? colorScheme[d.data.type] : '#fff')
+                .style('stroke', d => colorScheme[d.data.type]);
+
+            nodeEnter.append('text')
+                .attr('dy', '.35em')
+                .attr('x', d => d.children || d._children ? -10 : 10)
+                .attr('text-anchor', d => d.children || d._children ? 'end' : 'start')
+                .text(d => d.data.name)
+                .style('fill-opacity', 1);
+
+            const nodeUpdate = nodeEnter.merge(node);
+
+            nodeUpdate.transition()
+                .duration(duration)
+                .attr('transform', d => `translate(${d.y},${d.x})`);
+
+            nodeUpdate.select('circle')
+                .attr('r', 6)
+                .style('fill', d => d._children ? colorScheme[d.data.type] : '#fff')
+                .attr('cursor', 'pointer');
+
+            const nodeExit = node.exit().transition()
+                .duration(duration)
+                .attr('transform', d => `translate(${source.y},${source.x})`)
+                .remove();
+
+            nodeExit.select('circle').attr('r', 1e-6);
+            nodeExit.select('text').style('fill-opacity', 1e-6);
+
+            // Update links
+            const link = g.selectAll('.link')
+                .data(links, d => d.target.id);
+
+            const linkEnter = link.enter().insert('path', 'g')
+                .attr('class', 'link')
+                .attr('d', d => {
+                    const o = { x: source.x0 || 0, y: source.y0 || 0 };
+                    return diagonal(o, o);
+                });
+
+            linkEnter.merge(link).transition()
+                .duration(duration)
+                .attr('d', d => diagonal(d.source, d.target));
+
+            link.exit().transition()
+                .duration(duration)
+                .attr('d', d => {
+                    const o = { x: source.x, y: source.y };
+                    return diagonal(o, o);
+                })
+                .remove();
+
+            nodes.forEach(d => {
+                d.x0 = d.x;
+                d.y0 = d.y;
+            });
+        }
+
+        // Radial view update
+        function updateRadialView(source, duration) {
+            const nodes = root.descendants();
+            const links = root.links();
+
+            // Update nodes
+            const node = g.selectAll('.node')
+                .data(nodes, d => d.id || (d.id = ++i));
+
+            const nodeEnter = node.enter().append('g')
+                .attr('class', 'node')
+                .attr('transform', d => `translate(${radialPoint(source.x0 || 0, source.y0 || 0)})`)
+                .on('click', click)
+                .on('mouseover', showTooltip)
+                .on('mouseout', hideTooltip);
+
+            nodeEnter.append('circle')
+                .attr('r', 6)
+                .style('fill', d => d._children ? colorScheme[d.data.type] : '#fff')
+                .style('stroke', d => colorScheme[d.data.type]);
+
+            nodeEnter.append('text')
+                .attr('dy', '.35em')
+                .attr('x', d => d.x < Math.PI === !d.children ? 6 : -6)
+                .attr('text-anchor', d => d.x < Math.PI === !d.children ? 'start' : 'end')
+                .attr('transform', d => d.x >= Math.PI ? 'rotate(180)' : null)
+                .text(d => d.data.name)
+                .style('fill-opacity', 1);
+
+            const nodeUpdate = nodeEnter.merge(node);
+
+            nodeUpdate.transition()
+                .duration(duration)
+                .attr('transform', d => `translate(${radialPoint(d.x, d.y)})`);
+
+            nodeUpdate.select('circle')
+                .attr('r', 6)
+                .style('fill', d => d._children ? colorScheme[d.data.type] : '#fff');
+
+            const nodeExit = node.exit().transition()
+                .duration(duration)
+                .attr('transform', d => `translate(${radialPoint(source.x, source.y)})`)
+                .remove();
+
+            // Update links
+            const link = g.selectAll('.link')
+                .data(links, d => d.target.id);
+
+            const linkEnter = link.enter().insert('path', 'g')
+                .attr('class', 'link')
+                .attr('d', d => {
+                    const o = { x: source.x0 || 0, y: source.y0 || 0 };
+                    return radialDiagonal(o, o);
+                });
+
+            linkEnter.merge(link).transition()
+                .duration(duration)
+                .attr('d', d => radialDiagonal(d.source, d.target));
+
+            link.exit().transition()
+                .duration(duration)
+                .attr('d', d => {
+                    const o = { x: source.x, y: source.y };
+                    return radialDiagonal(o, o);
+                })
+                .remove();
+        }
+
+        // Helper functions
+        function diagonal(s, d) {
+            return `M ${s.y} ${s.x}
+                    C ${(s.y + d.y) / 2} ${s.x},
+                      ${(s.y + d.y) / 2} ${d.x},
+                      ${d.y} ${d.x}`;
+        }
+
+        function radialPoint(x, y) {
+            return [(y = +y) * Math.cos(x -= Math.PI / 2), y * Math.sin(x)];
+        }
+
+        function radialDiagonal(s, d) {
+            const path = d3.path();
+            const [sx, sy] = radialPoint(s.x, s.y);
+            const [dx, dy] = radialPoint(d.x, d.y);
+            path.moveTo(sx, sy);
+            path.bezierCurveTo(sx, sy, dx, dy, dx, dy);
+            return path.toString();
+        }
+
+        function click(event, d) {
+            if (d.children) {
+                d._children = d.children;
+                d.children = null;
+            } else {
+                d.children = d._children;
+                d._children = null;
+            }
+            update(d);
+        }
+
+        function showTooltip(event, d) {
+            if (d.data.description) {
+                tooltip
+                    .style('display', 'block')
+                    .style('left', (event.pageX + 10) + 'px')
+                    .style('top', (event.pageY - 10) + 'px')
+                    .html(`<strong>${d.data.name}</strong><br/>${d.data.description}`);
+            }
+        }
+
+        function hideTooltip() {
+            tooltip.style('display', 'none');
+        }
+
+        // Control buttons
+        let i = 0;
+
+        document.getElementById('viewType').addEventListener('change', (e) => {
+            currentView = e.target.value;
+            g.selectAll('*').remove();
+            
+            if (currentView === 'tree') {
+                root = createTreeLayout();
+                g.attr('transform', 'translate(50, 50)');
+            } else if (currentView === 'radial') {
+                root = createRadialLayout();
+                g.attr('transform', `translate(${width / 2},${height / 2})`);
+            } else if (currentView === 'cluster') {
+                root = createClusterLayout();
+                g.attr('transform', 'translate(50, 50)');
+            }
+            
+            update(root);
+        });
+
+        document.getElementById('expandAll').addEventListener('click', () => {
+            root.descendants().forEach(d => {
+                if (d._children) {
+                    d.children = d._children;
+                    d._children = null;
+                }
+            });
+            update(root);
+        });
+
+        document.getElementById('collapseAll').addEventListener('click', () => {
+            root.descendants().forEach(d => {
+                if (d.children && d.depth > 0) {
+                    d._children = d.children;
+                    d.children = null;
+                }
+            });
+            update(root);
+        });
+
+        document.getElementById('resetZoom').addEventListener('click', () => {
+            svg.transition()
+                .duration(750)
+                .call(d3.zoom().transform, d3.zoomIdentity);
+        });
+
+        // Initial render
+        g.attr('transform', 'translate(50, 50)');
+        update(root);
+    </script>
+</body>
+</html>

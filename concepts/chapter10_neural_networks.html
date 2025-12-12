@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 10: Neural Networks with Keras</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 50px;
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .section h3 {
+            color: #764ba2;
+            margin: 25px 0 15px 0;
+            font-size: 1.5em;
+        }
+
+        .concept-box {
+            background: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .concept-title {
+            font-weight: 600;
+            color: #333;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+        }
+
+        .formula-box {
+            background: #e8eaf6;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #5e35b1;
+            margin: 20px 0;
+        }
+
+        .formula-box h4 {
+            color: #5e35b1;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .formula {
+            font-size: 1.3em;
+            margin: 15px 0;
+            color: #333;
+            font-family: 'Courier New', monospace;
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .comparison-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-top: 4px solid #667eea;
+        }
+
+        .comparison-card h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .comparison-card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .comparison-card li {
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .comparison-card li:before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .canvas-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        canvas {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 20px 0;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .highlight-box {
+            background: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .highlight-box h4 {
+            color: #f57f17;
+            margin-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .code-box {
+            background: #263238;
+            color: #aed581;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .code-box .keyword {
+            color: #c792ea;
+        }
+
+        .code-box .string {
+            color: #c3e88d;
+        }
+
+        .code-box .comment {
+            color: #546e7a;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 Chapter 10: Neural Networks with Keras</h1>
+            <p>Introduction to Deep Learning</p>
+        </div>
+
+        <div class="content">
+            <!-- Introduction -->
+            <div class="section">
+                <h2>🔷 From Biological to Artificial Neurons</h2>
+                <div class="concept-box">
+                    <div class="concept-title">Biological Inspiration</div>
+                    <p>Artificial Neural Networks (ANNs) are inspired by biological neurons in the brain.</p>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="biologicalCanvas" width="1200" height="400"></canvas>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Biological Neuron</th>
+                            <th>Artificial Neuron</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Dendrites (receive signals)</td>
+                            <td>Input connections with weights</td>
+                        </tr>
+                        <tr>
+                            <td>Cell body (processes)</td>
+                            <td>Weighted sum + bias</td>
+                        </tr>
+                        <tr>
+                            <td>Axon (transmits signal)</td>
+                            <td>Output through activation function</td>
+                        </tr>
+                        <tr>
+                            <td>Synapses (connection strength)</td>
+                            <td>Weights (learned parameters)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Perceptron -->
+            <div class="section">
+                <h2>⚡ The Perceptron</h2>
+                <div class="concept-box">
+                    <div class="concept-title">Simplest Neural Network</div>
+                    <p>The Perceptron is one of the simplest ANN architectures, based on a Threshold Logic Unit (TLU).</p>
+                    
+                    <div class="formula-box">
+                        <h4>TLU Output:</h4>
+                        <div class="formula">
+                            h<sub>w,b</sub>(x) = step(w<sup>T</sup>x + b)
+                        </div>
+                        <p>Where:</p>
+                        <ul>
+                            <li><strong>x</strong> = input vector</li>
+                            <li><strong>w</strong> = weight vector</li>
+                            <li><strong>b</strong> = bias term</li>
+                            <li><strong>step(z)</strong> = 0 if z < 0, else 1</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="perceptronCanvas" width="1200" height="350"></canvas>
+                </div>
+
+                <div class="highlight-box">
+                    <h4>⚠️ Perceptron Limitations</h4>
+                    <ul>
+                        <li>Can only solve <strong>linearly separable</strong> problems</li>
+                        <li>Cannot solve XOR problem</li>
+                        <li>Step function is not differentiable → can't use gradient descent</li>
+                        <li>Solution: Multilayer Perceptron (MLP) with smooth activation functions</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- MLP -->
+            <div class="section">
+                <h2>🏗️ Multilayer Perceptron (MLP)</h2>
+                <div class="concept-box">
+                    <div class="concept-title">Deep Feedforward Networks</div>
+                    <p>An MLP stacks multiple layers of neurons. Information flows forward from input to output (feedforward architecture).</p>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="mlpCanvas" width="1200" height="500"></canvas>
+                </div>
+
+                <div class="comparison-grid">
+                    <div class="comparison-card">
+                        <h4>Input Layer</h4>
+                        <ul>
+                            <li>One neuron per feature</li>
+                            <li>Passthrough (no computation)</li>
+                            <li>Feeds data to hidden layers</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-card">
+                        <h4>Hidden Layers</h4>
+                        <ul>
+                            <li>Intermediate layers between input/output</li>
+                            <li>Learn hierarchical features</li>
+                            <li>More layers = deeper network</li>
+                            <li>Typical: 1-5 hidden layers</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-card">
+                        <h4>Output Layer</h4>
+                        <ul>
+                            <li>Produces final predictions</li>
+                            <li>1 neuron (regression/binary)</li>
+                            <li>n neurons (multiclass)</li>
+                            <li>Activation depends on task</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <h4>💡 Why "Deep" Learning?</h4>
+                    <p><strong>Deep Learning</strong> refers to neural networks with multiple hidden layers. More layers allow learning more complex, hierarchical representations.</p>
+                </div>
+            </div>
+
+            <!-- Activation Functions -->
+            <div class="section">
+                <h2>📈 Activation Functions</h2>
+                <div class="concept-box">
+                    <div class="concept-title">Introducing Nonlinearity</div>
+                    <p>Activation functions introduce nonlinearity, allowing networks to learn complex patterns. Without them, multiple layers would collapse into a single linear transformation.</p>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="activationCanvas" width="1200" height="500"></canvas>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Function</th>
+                            <th>Formula</th>
+                            <th>Range</th>
+                            <th>Use Case</th>
+                            <th>Pros/Cons</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Sigmoid</strong></td>
+                            <td>σ(z) = 1 / (1 + e<sup>-z</sup>)</td>
+                            <td>(0, 1)</td>
+                            <td>Binary output layer</td>
+                            <td>❌ Vanishing gradients<br>❌ Not zero-centered</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tanh</strong></td>
+                            <td>tanh(z) = (e<sup>z</sup> - e<sup>-z</sup>) / (e<sup>z</sup> + e<sup>-z</sup>)</td>
+                            <td>(-1, 1)</td>
+                            <td>Hidden layers (better than sigmoid)</td>
+                            <td>✅ Zero-centered<br>❌ Still vanishing gradients</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ReLU</strong></td>
+                            <td>ReLU(z) = max(0, z)</td>
+                            <td>[0, ∞)</td>
+                            <td>Hidden layers (default choice)</td>
+                            <td>✅ Fast<br>✅ No vanishing gradient<br>❌ Dying ReLU problem</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Leaky ReLU</strong></td>
+                            <td>max(αz, z) where α=0.01</td>
+                            <td>(-∞, ∞)</td>
+                            <td>Hidden layers (fixes dying ReLU)</td>
+                            <td>✅ No dead neurons</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Softmax</strong></td>
+                            <td>σ(z)<sub>i</sub> = e<sup>z<sub>i</sub></sup> / Σe<sup>z<sub>j</sub></sup></td>
+                            <td>(0, 1), sum=1</td>
+                            <td>Multiclass output layer</td>
+                            <td>✅ Probability distribution</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="highlight-box">
+                    <h4>🎯 Rule of Thumb</h4>
+                    <ul>
+                        <li><strong>Hidden Layers:</strong> ReLU (or variants like Leaky ReLU, ELU)</li>
+                        <li><strong>Binary Classification Output:</strong> Sigmoid</li>
+                        <li><strong>Multiclass Classification Output:</strong> Softmax</li>
+                        <li><strong>Regression Output:</strong> None (linear)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Backpropagation -->
+            <div class="section">
+                <h2>🔄 Backpropagation</h2>
+                <div class="concept-box">
+                    <div class="concept-title">Training Algorithm for MLPs</div>
+                    <p>Backpropagation efficiently computes gradients of the loss function with respect to every parameter using the chain rule, then performs gradient descent.</p>
+                    
+                    <div class="formula-box">
+                        <h4>Algorithm Steps:</h4>
+                        <ol style="margin-left: 20px;">
+                            <li><strong>Forward Pass:</strong> Compute predictions from input to output</li>
+                            <li><strong>Compute Loss:</strong> Calculate error between prediction and target</li>
+                            <li><strong>Backward Pass:</strong> Propagate error backwards, compute gradients using chain rule</li>
+                            <li><strong>Update Weights:</strong> Apply gradient descent: w := w - α·∂Loss/∂w</li>
+                            <li>Repeat for all training batches/epochs</li>
+                        </ol>
+                        
+                        <h4 style="margin-top: 20px;">Chain Rule Example (2 layers):</h4>
+                        <div class="formula">
+                            ∂Loss/∂w<sub>1</sub> = ∂Loss/∂ŷ · ∂ŷ/∂h · ∂h/∂w<sub>1</sub>
+                        </div>
+                        <p>Where:</p>
+                        <ul>
+                            <li><strong>w<sub>1</sub></strong> = weights in layer 1</li>
+                            <li><strong>h</strong> = hidden layer activations</li>
+                            <li><strong>ŷ</strong> = predictions</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="backpropCanvas" width="1200" height="400"></canvas>
+                </div>
+
+                <div class="highlight-box">
+                    <h4>💡 Why is it Called "Backpropagation"?</h4>
+                    <p>Because the error signal is propagated <strong>backwards</strong> through the network, from output to input, computing gradients layer by layer using the chain rule.</p>
+                </div>
+            </div>
+
+            <!-- Keras APIs -->
+            <div class="section">
+                <h2>🔧 Keras APIs</h2>
+                <div class="concept-box">
+                    <div class="concept-title">Three Ways to Build Models</div>
+                    <p>Keras provides three APIs for building neural networks, from simple to flexible.</p>
+                </div>
+
+                <h3>1. Sequential API</h3>
+                <div class="concept-box">
+                    <div class="concept-title">Simple Stacks of Layers</div>
+                    <p>Best for simple models with a linear stack of layers (one input, one output).</p>
+                    
+                    <div class="code-box">
+<span class="keyword">import</span> tensorflow <span class="keyword">as</span> tf
+<span class="keyword">from</span> tensorflow <span class="keyword">import</span> keras
+
+model = keras.Sequential([
+    keras.layers.Dense(<span class="string">128</span>, activation=<span class="string">'relu'</span>, input_shape=(<span class="string">784</span>,)),
+    keras.layers.Dense(<span class="string">64</span>, activation=<span class="string">'relu'</span>),
+    keras.layers.Dense(<span class="string">10</span>, activation=<span class="string">'softmax'</span>)
+])
+
+model.compile(optimizer=<span class="string">'adam'</span>,
+              loss=<span class="string">'sparse_categorical_crossentropy'</span>,
+              metrics=[<span class="string">'accuracy'</span>])
+
+model.fit(X_train, y_train, epochs=<span class="string">10</span>, batch_size=<span class="string">32</span>)
+                    </div>
+                </div>
+
+                <h3>2. Functional API</h3>
+                <div class="concept-box">
+                    <div class="concept-title">Complex Topologies</div>
+                    <p>For models with multiple inputs/outputs, shared layers, or non-sequential connections.</p>
+                    
+                    <div class="code-box">
+<span class="keyword">from</span> tensorflow.keras <span class="keyword">import</span> layers, Model
+
+<span class="comment"># Multiple inputs</span>
+input_A = layers.Input(shape=(<span class="string">32</span>,), name=<span class="string">'input_A'</span>)
+input_B = layers.Input(shape=(<span class="string">64</span>,), name=<span class="string">'input_B'</span>)
+
+<span class="comment"># Hidden layers</span>
+hidden_A = layers.Dense(<span class="string">16</span>, activation=<span class="string">'relu'</span>)(input_A)
+hidden_B = layers.Dense(<span class="string">32</span>, activation=<span class="string">'relu'</span>)(input_B)
+
+<span class="comment"># Concatenate</span>
+concat = layers.concatenate([hidden_A, hidden_B])
+output = layers.Dense(<span class="string">1</span>, activation=<span class="string">'sigmoid'</span>)(concat)
+
+model = Model(inputs=[input_A, input_B], outputs=output)
+model.compile(optimizer=<span class="string">'adam'</span>, loss=<span class="string">'binary_crossentropy'</span>)
+                    </div>
+                </div>
+
+                <h3>3. Subclassing API</h3>
+                <div class="concept-box">
+                    <div class="concept-title">Dynamic Behaviors</div>
+                    <p>For research and advanced use cases requiring full control over the forward pass.</p>
+                    
+                    <div class="code-box">
+<span class="keyword">class</span> MyModel(keras.Model):
+    <span class="keyword">def</span> __init__(self):
+        super().__init__()
+        self.dense1 = layers.Dense(<span class="string">128</span>, activation=<span class="string">'relu'</span>)
+        self.dense2 = layers.Dense(<span class="string">64</span>, activation=<span class="string">'relu'</span>)
+        self.output_layer = layers.Dense(<span class="string">10</span>, activation=<span class="string">'softmax'</span>)
+    
+    <span class="keyword">def</span> call(self, inputs):
+        x = self.dense1(inputs)
+        x = self.dense2(x)
+        <span class="keyword">return</span> self.output_layer(x)
+
+model = MyModel()
+model.compile(optimizer=<span class="string">'adam'</span>, loss=<span class="string">'sparse_categorical_crossentropy'</span>)
+                    </div>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>API</th>
+                            <th>Complexity</th>
+                            <th>Flexibility</th>
+                            <th>Use Case</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Sequential</strong></td>
+                            <td>Simple</td>
+                            <td>Low</td>
+                            <td>Linear stacks, quick prototyping</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Functional</strong></td>
+                            <td>Moderate</td>
+                            <td>High</td>
+                            <td>Multiple inputs/outputs, DAG structures</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Subclassing</strong></td>
+                            <td>Advanced</td>
+                            <td>Maximum</td>
+                            <td>Research, custom training loops</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Training Tips -->
+            <div class="section">
+                <h2>🎯 Training Neural Networks</h2>
+                
+                <div class="comparison-grid">
+                    <div class="comparison-card">
+                        <h4>Optimizer Choices</h4>
+                        <ul>
+                            <li><strong>SGD:</strong> Classic, needs LR tuning</li>
+                            <li><strong>Momentum:</strong> SGD + velocity</li>
+                            <li><strong>RMSprop:</strong> Adaptive learning rates</li>
+                            <li><strong>Adam:</strong> Momentum + RMSprop (default)</li>
+                            <li><strong>AdamW:</strong> Adam + weight decay</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-card">
+                        <h4>Loss Functions</h4>
+                        <ul>
+                            <li><strong>MSE:</strong> Regression tasks</li>
+                            <li><strong>Binary Crossentropy:</strong> Binary classification</li>
+                            <li><strong>Categorical Crossentropy:</strong> Multiclass (one-hot)</li>
+                            <li><strong>Sparse Categorical:</strong> Multiclass (integer labels)</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-card">
+                        <h4>Regularization</h4>
+                        <ul>
+                            <li><strong>L1/L2:</strong> Weight penalties</li>
+                            <li><strong>Dropout:</strong> Randomly disable neurons</li>
+                            <li><strong>Early Stopping:</strong> Stop when validation worsens</li>
+                            <li><strong>Batch Normalization:</strong> Normalize layer inputs</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-card">
+                        <h4>Hyperparameters</h4>
+                        <ul>
+                            <li><strong>Learning Rate:</strong> Most important! Try 0.001, 0.01, 0.1</li>
+                            <li><strong>Batch Size:</strong> 32, 64, 128</li>
+                            <li><strong>Epochs:</strong> Until validation plateaus</li>
+                            <li><strong>Hidden Units:</strong> Powers of 2 (64, 128, 256)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="trainingChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Key Takeaways -->
+            <div class="section">
+                <h2>💡 Key Takeaways</h2>
+                <div class="highlight-box">
+                    <h4>Essential Concepts from Chapter 10:</h4>
+                    <ul>
+                        <li><strong>Biological Neuron:</strong> Dendrites → cell body → axon (synapses = weights)</li>
+                        <li><strong>Perceptron:</strong> Simplest ANN, uses step function, linearly separable only</li>
+                        <li><strong>MLP:</strong> Multilayer perceptron, feedforward architecture, solves XOR</li>
+                        <li><strong>Deep Learning:</strong> Neural networks with multiple hidden layers</li>
+                        <li><strong>Activation Functions:</strong> Introduce nonlinearity (ReLU, Sigmoid, Tanh, Softmax)</li>
+                        <li><strong>ReLU:</strong> Default for hidden layers, fast, no vanishing gradients</li>
+                        <li><strong>Softmax:</strong> Multiclass output, produces probability distribution</li>
+                        <li><strong>Backpropagation:</strong> Computes gradients using chain rule, propagates errors backward</li>
+                        <li><strong>Sequential API:</strong> Simple linear stacks of layers</li>
+                        <li><strong>Functional API:</strong> Complex topologies, multiple inputs/outputs</li>
+                        <li><strong>Subclassing API:</strong> Full flexibility, custom forward pass</li>
+                        <li><strong>Adam Optimizer:</strong> Good default choice (adaptive learning rates)</li>
+                        <li><strong>Regularization:</strong> Dropout, L1/L2, early stopping prevent overfitting</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Biological Neuron
+        const bioCanvas = document.getElementById('biologicalCanvas');
+        const bioCtx = bioCanvas.getContext('2d');
+        
+        function drawBiological() {
+            bioCtx.fillStyle = '#333';
+            bioCtx.font = 'bold 20px Arial';
+            bioCtx.textAlign = 'center';
+            bioCtx.fillText('Biological Neuron vs Artificial Neuron', 600, 30);
+            
+            // Biological neuron (left)
+            bioCtx.fillStyle = '#666';
+            bioCtx.font = '16px Arial';
+            bioCtx.fillText('Biological Neuron', 300, 70);
+            
+            // Dendrites
+            for (let i = 0; i < 5; i++) {
+                const angle = (i / 5) * Math.PI - Math.PI / 2;
+                const len = 80;
+                const x1 = 300;
+                const y1 = 200;
+                const x2 = x1 + len * Math.cos(angle);
+                const y2 = y1 + len * Math.sin(angle);
+                
+                bioCtx.strokeStyle = '#4ecdc4';
+                bioCtx.lineWidth = 3;
+                bioCtx.beginPath();
+                bioCtx.moveTo(x1, y1);
+                bioCtx.lineTo(x2, y2);
+                bioCtx.stroke();
+                
+                // Synapses
+                bioCtx.fillStyle = '#ff6b6b';
+                bioCtx.beginPath();
+                bioCtx.arc(x2, y2, 6, 0, 2 * Math.PI);
+                bioCtx.fill();
+            }
+            
+            // Cell body
+            bioCtx.fillStyle = '#ffd93d';
+            bioCtx.beginPath();
+            bioCtx.arc(300, 200, 40, 0, 2 * Math.PI);
+            bioCtx.fill();
+            bioCtx.strokeStyle = '#333';
+            bioCtx.lineWidth = 2;
+            bioCtx.stroke();
+            
+            // Axon
+            bioCtx.strokeStyle = '#4ecdc4';
+            bioCtx.lineWidth = 4;
+            bioCtx.beginPath();
+            bioCtx.moveTo(340, 200);
+            bioCtx.lineTo(450, 200);
+            bioCtx.stroke();
+            
+            // Axon terminals
+            for (let i = 0; i < 3; i++) {
+                const y = 170 + i * 30;
+                bioCtx.beginPath();
+                bioCtx.moveTo(450, 200);
+                bioCtx.lineTo(480, y);
+                bioCtx.stroke();
+                
+                bioCtx.fillStyle = '#ff6b6b';
+                bioCtx.beginPath();
+                bioCtx.arc(480, y, 6, 0, 2 * Math.PI);
+                bioCtx.fill();
+            }
+            
+            // Labels
+            bioCtx.fillStyle = '#333';
+            bioCtx.font = '12px Arial';
+            bioCtx.textAlign = 'left';
+            bioCtx.fillText('Dendrites', 250, 120);
+            bioCtx.fillText('Cell Body', 250, 250);
+            bioCtx.fillText('Axon', 370, 220);
+            bioCtx.fillText('Synapses', 490, 200);
+            
+            // Artificial neuron (right)
+            bioCtx.font = '16px Arial';
+            bioCtx.textAlign = 'center';
+            bioCtx.fillText('Artificial Neuron', 900, 70);
+            
+            // Inputs
+            const inputs = ['x₁', 'x₂', 'x₃'];
+            inputs.forEach((label, i) => {
+                const y = 130 + i * 50;
+                
+                // Input nodes
+                bioCtx.fillStyle = '#4ecdc4';
+                bioCtx.beginPath();
+                bioCtx.arc(750, y, 15, 0, 2 * Math.PI);
+                bioCtx.fill();
+                
+                bioCtx.fillStyle = '#333';
+                bioCtx.font = '12px Arial';
+                bioCtx.fillText(label, 750, y + 5);
+                
+                // Weights
+                bioCtx.strokeStyle = '#999';
+                bioCtx.lineWidth = 2;
+                bioCtx.beginPath();
+                bioCtx.moveTo(765, y);
+                bioCtx.lineTo(870, 200);
+                bioCtx.stroke();
+                
+                bioCtx.fillStyle = '#f44336';
+                bioCtx.fillText(`w${i + 1}`, 805 + i * 15, 160 + i * 15);
+            });
+            
+            // Neuron
+            bioCtx.fillStyle = '#ffd93d';
+            bioCtx.beginPath();
+            bioCtx.arc(900, 200, 40, 0, 2 * Math.PI);
+            bioCtx.fill();
+            bioCtx.strokeStyle = '#333';
+            bioCtx.lineWidth = 2;
+            bioCtx.stroke();
+            
+            bioCtx.fillStyle = '#333';
+            bioCtx.font = '14px Arial';
+            bioCtx.fillText('Σ + b', 900, 205);
+            
+            // Activation function
+            bioCtx.strokeStyle = '#667eea';
+            bioCtx.lineWidth = 3;
+            bioCtx.beginPath();
+            bioCtx.moveTo(940, 200);
+            bioCtx.lineTo(1000, 200);
+            bioCtx.stroke();
+            
+            bioCtx.fillStyle = '#667eea';
+            bioCtx.font = '12px Arial';
+            bioCtx.fillText('σ()', 970, 185);
+            
+            // Output
+            bioCtx.fillStyle = '#4ecdc4';
+            bioCtx.beginPath();
+            bioCtx.arc(1050, 200, 15, 0, 2 * Math.PI);
+            bioCtx.fill();
+            
+            bioCtx.fillStyle = '#333';
+            bioCtx.fillText('ŷ', 1050, 205);
+            
+            bioCtx.strokeStyle = '#999';
+            bioCtx.lineWidth = 2;
+            bioCtx.beginPath();
+            bioCtx.moveTo(1000, 200);
+            bioCtx.lineTo(1035, 200);
+            bioCtx.stroke();
+        }
+        
+        drawBiological();
+
+        // Perceptron
+        const percCanvas = document.getElementById('perceptronCanvas');
+        const percCtx = percCanvas.getContext('2d');
+        
+        function drawPerceptron() {
+            percCtx.fillStyle = '#333';
+            percCtx.font = 'bold 20px Arial';
+            percCtx.textAlign = 'center';
+            percCtx.fillText('Perceptron: Single-Layer Binary Classifier', 600, 30);
+            
+            // Inputs
+            const inputs = ['x₁', 'x₂', 'x₃', 'x₄'];
+            inputs.forEach((label, i) => {
+                const y = 80 + i * 60;
+                
+                percCtx.fillStyle = '#4ecdc4';
+                percCtx.beginPath();
+                percCtx.arc(250, y, 20, 0, 2 * Math.PI);
+                percCtx.fill();
+                
+                percCtx.fillStyle = '#333';
+                percCtx.font = '14px Arial';
+                percCtx.fillText(label, 250, y + 5);
+                
+                // Weights
+                percCtx.strokeStyle = '#999';
+                percCtx.lineWidth = 2;
+                percCtx.beginPath();
+                percCtx.moveTo(270, y);
+                percCtx.lineTo(480, 170);
+                percCtx.stroke();
+            });
+            
+            // Bias
+            percCtx.fillStyle = '#ff6b6b';
+            percCtx.beginPath();
+            percCtx.arc(350, 300, 15, 0, 2 * Math.PI);
+            percCtx.fill();
+            percCtx.fillStyle = '#333';
+            percCtx.font = '12px Arial';
+            percCtx.fillText('+1', 350, 305);
+            percCtx.fillText('(bias)', 350, 325);
+            
+            percCtx.strokeStyle = '#999';
+            percCtx.lineWidth = 2;
+            percCtx.beginPath();
+            percCtx.moveTo(365, 295);
+            percCtx.lineTo(480, 190);
+            percCtx.stroke();
+            
+            // TLU
+            percCtx.fillStyle = '#ffd93d';
+            percCtx.beginPath();
+            percCtx.arc(500, 170, 50, 0, 2 * Math.PI);
+            percCtx.fill();
+            percCtx.strokeStyle = '#333';
+            percCtx.lineWidth = 3;
+            percCtx.stroke();
+            
+            percCtx.fillStyle = '#333';
+            percCtx.font = '16px Arial';
+            percCtx.fillText('TLU', 500, 165);
+            percCtx.font = '12px Arial';
+            percCtx.fillText('(step)', 500, 185);
+            
+            // Output
+            percCtx.strokeStyle = '#667eea';
+            percCtx.lineWidth = 4;
+            percCtx.beginPath();
+            percCtx.moveTo(550, 170);
+            percCtx.lineTo(650, 170);
+            percCtx.stroke();
+            
+            percCtx.fillStyle = '#667eea';
+            percCtx.beginPath();
+            percCtx.arc(700, 170, 25, 0, 2 * Math.PI);
+            percCtx.fill();
+            
+            percCtx.fillStyle = '#fff';
+            percCtx.font = '16px Arial';
+            percCtx.fillText('0 or 1', 700, 175);
+            
+            // Formula
+            percCtx.fillStyle = '#333';
+            percCtx.font = '14px Arial';
+            percCtx.textAlign = 'left';
+            percCtx.fillText('ŷ = step(w₁x₁ + w₂x₂ + w₃x₃ + w₄x₄ + b)', 800, 170);
+        }
+        
+        drawPerceptron();
+
+        // MLP Architecture
+        const mlpCanvas = document.getElementById('mlpCanvas');
+        const mlpCtx = mlpCanvas.getContext('2d');
+        
+        function drawMLP() {
+            mlpCtx.fillStyle = '#333';
+            mlpCtx.font = 'bold 20px Arial';
+            mlpCtx.textAlign = 'center';
+            mlpCtx.fillText('Multilayer Perceptron: Deep Feedforward Network', 600, 30);
+            
+            const layers = [
+                {x: 200, neurons: 4, label: 'Input\nLayer'},
+                {x: 450, neurons: 6, label: 'Hidden\nLayer 1'},
+                {x: 700, neurons: 6, label: 'Hidden\nLayer 2'},
+                {x: 950, neurons: 3, label: 'Output\nLayer'}
+            ];
+            
+            // Draw connections
+            for (let l = 0; l < layers.length - 1; l++) {
+                const layer1 = layers[l];
+                const layer2 = layers[l + 1];
+                
+                for (let i = 0; i < layer1.neurons; i++) {
+                    const y1 = 150 + (i - layer1.neurons / 2 + 0.5) * 50;
+                    for (let j = 0; j < layer2.neurons; j++) {
+                        const y2 = 150 + (j - layer2.neurons / 2 + 0.5) * 50;
+                        
+                        mlpCtx.strokeStyle = 'rgba(153, 153, 153, 0.3)';
+                        mlpCtx.lineWidth = 1;
+                        mlpCtx.beginPath();
+                        mlpCtx.moveTo(layer1.x + 15, y1);
+                        mlpCtx.lineTo(layer2.x - 15, y2);
+                        mlpCtx.stroke();
+                    }
+                }
+            }
+            
+            // Draw neurons
+            layers.forEach((layer, lidx) => {
+                const color = lidx === 0 ? '#4ecdc4' : 
+                             lidx === layers.length - 1 ? '#ff6b6b' : '#667eea';
+                
+                for (let i = 0; i < layer.neurons; i++) {
+                    const y = 150 + (i - layer.neurons / 2 + 0.5) * 50;
+                    
+                    mlpCtx.fillStyle = color;
+                    mlpCtx.beginPath();
+                    mlpCtx.arc(layer.x, y, 15, 0, 2 * Math.PI);
+                    mlpCtx.fill();
+                    mlpCtx.strokeStyle = '#333';
+                    mlpCtx.lineWidth = 2;
+                    mlpCtx.stroke();
+                }
+                
+                // Labels
+                mlpCtx.fillStyle = '#333';
+                mlpCtx.font = '14px Arial';
+                mlpCtx.textAlign = 'center';
+                const lines = layer.label.split('\n');
+                lines.forEach((line, idx) => {
+                    mlpCtx.fillText(line, layer.x, 420 + idx * 18);
+                });
+            });
+            
+            // Forward arrow
+            mlpCtx.strokeStyle = '#f44336';
+            mlpCtx.lineWidth = 4;
+            mlpCtx.beginPath();
+            mlpCtx.moveTo(250, 450);
+            mlpCtx.lineTo(900, 450);
+            mlpCtx.stroke();
+            
+            // Arrow head
+            mlpCtx.fillStyle = '#f44336';
+            mlpCtx.beginPath();
+            mlpCtx.moveTo(900, 450);
+            mlpCtx.lineTo(885, 442);
+            mlpCtx.lineTo(885, 458);
+            mlpCtx.closePath();
+            mlpCtx.fill();
+            
+            mlpCtx.fillStyle = '#f44336';
+            mlpCtx.font = '14px Arial';
+            mlpCtx.fillText('Feedforward (Information flows left to right)', 575, 435);
+        }
+        
+        drawMLP();
+
+        // Activation Functions
+        const actCanvas = document.getElementById('activationCanvas');
+        const actCtx = actCanvas.getContext('2d');
+        
+        function drawActivations() {
+            actCtx.fillStyle = '#333';
+            actCtx.font = 'bold 20px Arial';
+            actCtx.textAlign = 'center';
+            actCtx.fillText('Common Activation Functions', 600, 30);
+            
+            const functions = [
+                {x: 150, name: 'Step', color: '#4ecdc4', fn: z => z >= 0 ? 1 : 0},
+                {x: 450, name: 'Sigmoid', color: '#667eea', fn: z => 1 / (1 + Math.exp(-z))},
+                {x: 750, name: 'Tanh', color: '#764ba2', fn: z => Math.tanh(z)},
+                {x: 1050, name: 'ReLU', color: '#f44336', fn: z => Math.max(0, z)}
+            ];
+            
+            functions.forEach(func => {
+                // Title
+                actCtx.fillStyle = '#333';
+                actCtx.font = '16px Arial';
+                actCtx.fillText(func.name, func.x, 70);
+                
+                // Axes
+                actCtx.strokeStyle = '#999';
+                actCtx.lineWidth = 1;
+                // Y-axis
+                actCtx.beginPath();
+                actCtx.moveTo(func.x, 100);
+                actCtx.lineTo(func.x, 300);
+                actCtx.stroke();
+                // X-axis
+                actCtx.beginPath();
+                actCtx.moveTo(func.x - 100, 200);
+                actCtx.lineTo(func.x + 100, 200);
+                actCtx.stroke();
+                
+                // Plot function
+                actCtx.strokeStyle = func.color;
+                actCtx.lineWidth = 3;
+                actCtx.beginPath();
+                let first = true;
+                for (let x = -5; x <= 5; x += 0.1) {
+                    const y = func.fn(x);
+                    const px = func.x + x * 20;
+                    const py = 200 - y * 80;
+                    
+                    if (first) {
+                        actCtx.moveTo(px, py);
+                        first = false;
+                    } else {
+                        actCtx.lineTo(px, py);
+                    }
+                }
+                actCtx.stroke();
+                
+                // Labels
+                actCtx.fillStyle = '#333';
+                actCtx.font = '10px Arial';
+                actCtx.fillText('-5', func.x - 100, 215);
+                actCtx.fillText('5', func.x + 100, 215);
+                actCtx.fillText('0', func.x + 5, 215);
+            });
+            
+            // Softmax (special - multiclass)
+            actCtx.fillStyle = '#333';
+            actCtx.font = '16px Arial';
+            actCtx.fillText('Softmax (Multiclass)', 600, 350);
+            actCtx.font = '12px Arial';
+            actCtx.fillText('σ(z)ᵢ = e^zᵢ / Σe^zⱼ', 600, 375);
+            actCtx.fillText('Outputs sum to 1.0 (probability distribution)', 600, 395);
+            
+            // Example
+            actCtx.fillText('Example: [0.7, 0.2, 0.1] → Class 0', 600, 420);
+        }
+        
+        drawActivations();
+
+        // Backpropagation
+        const backCanvas = document.getElementById('backpropCanvas');
+        const backCtx = backCanvas.getContext('2d');
+        
+        function drawBackprop() {
+            backCtx.fillStyle = '#333';
+            backCtx.font = 'bold 20px Arial';
+            backCtx.textAlign = 'center';
+            backCtx.fillText('Backpropagation: Computing Gradients via Chain Rule', 600, 30);
+            
+            // Simple 2-layer network
+            const neurons = [
+                {x: 250, y: 200, label: 'x'},
+                {x: 500, y: 200, label: 'h'},
+                {x: 750, y: 200, label: 'ŷ'},
+                {x: 1000, y: 200, label: 'Loss'}
+            ];
+            
+            // Forward pass (gray arrows)
+            backCtx.strokeStyle = '#999';
+            backCtx.lineWidth = 3;
+            for (let i = 0; i < neurons.length - 1; i++) {
+                backCtx.beginPath();
+                backCtx.moveTo(neurons[i].x + 30, neurons[i].y);
+                backCtx.lineTo(neurons[i + 1].x - 30, neurons[i + 1].y);
+                backCtx.stroke();
+            }
+            
+            // Backward pass (red arrows)
+            backCtx.strokeStyle = '#f44336';
+            backCtx.lineWidth = 3;
+            for (let i = neurons.length - 1; i > 0; i--) {
+                backCtx.beginPath();
+                backCtx.moveTo(neurons[i].x - 30, neurons[i].y + 30);
+                backCtx.lineTo(neurons[i - 1].x + 30, neurons[i - 1].y + 30);
+                backCtx.stroke();
+                
+                // Arrow head
+                backCtx.fillStyle = '#f44336';
+                backCtx.beginPath();
+                backCtx.moveTo(neurons[i - 1].x + 30, neurons[i - 1].y + 30);
+                backCtx.lineTo(neurons[i - 1].x + 45, neurons[i - 1].y + 25);
+                backCtx.lineTo(neurons[i - 1].x + 45, neurons[i - 1].y + 35);
+                backCtx.closePath();
+                backCtx.fill();
+            }
+            
+            // Neurons
+            neurons.forEach(n => {
+                backCtx.fillStyle = '#667eea';
+                backCtx.beginPath();
+                backCtx.arc(n.x, n.y, 30, 0, 2 * Math.PI);
+                backCtx.fill();
+                backCtx.strokeStyle = '#333';
+                backCtx.lineWidth = 2;
+                backCtx.stroke();
+                
+                backCtx.fillStyle = '#fff';
+                backCtx.font = '16px Arial';
+                backCtx.fillText(n.label, n.x, n.y + 5);
+            });
+            
+            // Labels
+            backCtx.fillStyle = '#999';
+            backCtx.font = '12px Arial';
+            backCtx.fillText('w₁', 375, 185);
+            backCtx.fillText('w₂', 625, 185);
+            
+            backCtx.fillStyle = '#f44336';
+            backCtx.fillText('∂Loss/∂w₂', 625, 250);
+            backCtx.fillText('∂Loss/∂w₁', 375, 250);
+            
+            backCtx.fillStyle = '#333';
+            backCtx.font = '14px Arial';
+            backCtx.textAlign = 'left';
+            backCtx.fillText('Forward Pass: Compute predictions', 250, 320);
+            backCtx.fillText('Backward Pass: Compute gradients (chain rule)', 250, 350);
+            backCtx.fillText('Update: w := w - α·∂Loss/∂w', 250, 380);
+        }
+        
+        drawBackprop();
+
+        // Training Curves
+        const trainCtx = document.getElementById('trainingChart').getContext('2d');
+        new Chart(trainCtx, {
+            type: 'line',
+            data: {
+                labels: ['0', '5', '10', '15', '20', '25', '30', '35', '40', '45', '50'],
+                datasets: [{
+                    label: 'Training Loss',
+                    data: [2.3, 1.8, 1.4, 1.1, 0.9, 0.7, 0.6, 0.5, 0.4, 0.35, 0.32],
+                    borderColor: '#4caf50',
+                    borderWidth: 3,
+                    fill: false
+                }, {
+                    label: 'Validation Loss',
+                    data: [2.3, 1.85, 1.45, 1.15, 0.95, 0.8, 0.75, 0.73, 0.72, 0.72, 0.73],
+                    borderColor: '#f44336',
+                    borderWidth: 3,
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Training Progress: Loss vs Epochs',
+                        font: { size: 18 }
+                    }
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Epoch'
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Loss'
+                        },
+                        min: 0
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

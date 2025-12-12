@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hands-On Machine Learning - Visual Compendium</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 50px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.3em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .header .subtitle {
+            font-size: 1.1em;
+            color: #999;
+            font-style: italic;
+        }
+
+        .parts-container {
+            display: grid;
+            gap: 30px;
+        }
+
+        .part-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .part-title {
+            font-size: 2em;
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .chapters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .chapter-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-decoration: none;
+            display: block;
+        }
+
+        .chapter-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .chapter-number {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .chapter-title {
+            font-size: 1.4em;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .chapter-description {
+            font-size: 0.95em;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        .status-complete {
+            background: #4caf50;
+        }
+
+        .status-coming {
+            background: #ff9800;
+        }
+
+        .part1 { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .part2 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+
+        .footer {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .footer h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .footer p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Hands-On Machine Learning</h1>
+            <p>Visual Compendium & Concept Charts</p>
+            <p class="subtitle">By Aurélien Géron - Complete Edition (19 Chapters)</p>
+            
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-number">19</div>
+                    <div class="stat-label">Chapters</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">200+</div>
+                    <div class="stat-label">Concepts</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">100+</div>
+                    <div class="stat-label">Visualizations</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="parts-container">
+            <!-- Part I -->
+            <div class="part-section">
+                <div class="part-title">📖 Part I: The Fundamentals of Machine Learning</div>
+                
+                <div class="chapters-grid">
+                    <a href="chapter1_ml_landscape.html" class="chapter-card part1">
+                        <div class="chapter-number">CHAPTER 1</div>
+                        <div class="chapter-title">The Machine Learning Landscape</div>
+                        <div class="chapter-description">
+                            Core definitions, supervised vs unsupervised learning, main challenges, overfitting & underfitting
+                        </div>
+                        <span class="status-badge status-complete">✓ Complete</span>
+                    </a>
+
+                    <a href="chapter2_end_to_end_project.html" class="chapter-card part1">
+                        <div class="chapter-number">CHAPTER 2</div>
+                        <div class="chapter-title">End-to-End ML Project</div>
+                        <div class="chapter-description">
+                            California Housing case study, pipelines, performance measures, feature engineering
+                        </div>
+                        <span class="status-badge status-complete">✓ Complete</span>
+                    </a>
+
+                    <a href="chapter3_classification.html" class="chapter-card part1">
+                        <div class="chapter-number">CHAPTER 3</div>
+                        <div class="chapter-title">Classification</div>
+                        <div class="chapter-description">
+                            MNIST dataset, confusion matrix, precision & recall, F1 score, ROC curves, multiclass strategies
+                        </div>
+                        <span class="status-badge status-complete">✓ Complete</span>
+                    </a>
+
+                    <a href="chapter4_training_models.html" class="chapter-card part1">
+                        <div class="chapter-number">CHAPTER 4</div>
+                        <div class="chapter-title">Training Models</div>
+                        <div class="chapter-description">
+                            Linear regression, gradient descent, polynomial regression, regularization techniques
+                        </div>
+                        <span class="status-badge status-complete">✓ Complete</span>
+                    </a>
+
+                    <a href="chapter5_svm.html" class="chapter-card part1">
+                        <div class="chapter-number">CHAPTER 5</div>
+                        <div class="chapter-title">Support Vector Machines</div>
+                        <div class="chapter-description">
+                            Linear & nonlinear SVM, kernel trick, margin classification, SVM regression
+                        </div>
+                        <span class="status-badge status-complete">✓ Complete</span>
+                    </a>
+
+                    <a href="chapter6_decision_trees.html" class="chapter-card part1">
+                        <div class="chapter-number">CHAPTER 6</div>
+                        <div class="chapter-title">Decision Trees</div>
+                        <div class="chapter-description">
+                            CART algorithm, Gini impurity, entropy, decision boundaries, regularization
+                        </div>
+                        <span class="status-badge status-complete">✓ Complete</span>
+                    </a>
+
+                    <a href="chapter7_ensemble_learning.html" class="chapter-card part1">
+                        <div class="chapter-number">CHAPTER 7</div>
+                        <div class="chapter-title">Ensemble Learning & Random Forests</div>
+                        <div class="chapter-description">
+                            Voting classifiers, bagging, boosting (AdaBoost, Gradient Boosting), stacking
+                        </div>
+                        <span class="status-badge status-complete">✓ Complete</span>
+                    </a>
+
+                    <a href="chapter8_dimensionality_reduction.html" class="chapter-card part1">
+                        <div class="chapter-number">CHAPTER 8</div>
+                        <div class="chapter-title">Dimensionality Reduction</div>
+                        <div class="chapter-description">
+                            Curse of dimensionality, PCA, manifold learning, Swiss Roll visualization
+                        </div>
+                        <span class="status-badge status-complete">✓ Complete</span>
+                    </a>
+
+                    <a href="chapter9_unsupervised_learning.html" class="chapter-card part1">
+                        <div class="chapter-number">CHAPTER 9</div>
+                        <div class="chapter-title">Unsupervised Learning Techniques</div>
+                        <div class="chapter-description">
+                            K-Means, DBSCAN, Gaussian Mixtures, clustering evaluation, anomaly detection
+                        </div>
+                        <span class="status-badge status-complete">✓ Complete</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Part II -->
+            <div class="part-section">
+                <div class="part-title">🧠 Part II: Neural Networks and Deep Learning</div>
+                
+                <div class="chapters-grid">
+                    <a href="chapter10_neural_networks.html" class="chapter-card part2">
+                        <div class="chapter-number">CHAPTER 10</div>
+                        <div class="chapter-title">Artificial Neural Networks with Keras</div>
+                        <div class="chapter-description">
+                            Perceptron, MLP, backpropagation, activation functions, Keras APIs
+                        </div>
+                        <span class="status-badge status-complete">✓ Complete</span>
+                    </a>
+
+                    <a href="chapter11_training_deep_nn.html" class="chapter-card part2">
+                        <div class="chapter-number">CHAPTER 11</div>
+                        <div class="chapter-title">Training Deep Neural Networks</div>
+                        <div class="chapter-description">
+                            Vanishing/exploding gradients, batch normalization, optimizers, dropout, learning rate scheduling
+                        </div>
+                        <span class="status-badge status-complete">✓ Complete</span>
+                    </a>
+
+                    <a href="chapter12_custom_models.html" class="chapter-card part2">
+                        <div class="chapter-number">CHAPTER 12</div>
+                        <div class="chapter-title">Custom Models and Training with TensorFlow</div>
+                        <div class="chapter-description">
+                            TensorFlow graphs, custom loss functions, GradientTape, AutoGraph, custom layers
+                        </div>
+                        <span class="status-badge status-complete">✓ Complete</span>
+                    </a>
+
+                    <a href="chapter13_data_preprocessing.html" class="chapter-card part2">
+                        <div class="chapter-number">CHAPTER 13</div>
+                        <div class="chapter-title">Loading and Preprocessing Data</div>
+                        <div class="chapter-description">
+                            Data pipelines, prefetching, TFRecord format, embeddings, data augmentation
+                        </div>
+                        <span class="status-badge status-complete">✓ Complete</span>
+                    </a>
+
+                    <a href="chapter14_cnns.html" class="chapter-card part2">
+                        <div class="chapter-number">CHAPTER 14</div>
+                        <div class="chapter-title">Deep Computer Vision Using CNNs</div>
+                        <div class="chapter-description">
+                            Convolutional layers, pooling, CNN architectures (LeNet, AlexNet, ResNet), object detection
+                        </div>
+                        <span class="status-badge status-complete">✓ Complete</span>
+                    </a>
+
+                    <a href="chapter15_rnns.html" class="chapter-card part2">
+                        <div class="chapter-number">CHAPTER 15</div>
+                        <div class="chapter-title">Processing Sequences Using RNNs and CNNs</div>
+                        <div class="chapter-description">
+                            Recurrent neurons, LSTM, GRU, backpropagation through time, 1D convolutions, WaveNet
+                        </div>
+                        <span class="status-badge status-complete">✓ Complete</span>
+                    </a>
+
+                    <a href="chapter16_nlp_attention.html" class="chapter-card part2">
+                        <div class="chapter-number">CHAPTER 16</div>
+                        <div class="chapter-title">Natural Language Processing with Attention</div>
+                        <div class="chapter-description">
+                            Encoder-decoder, attention mechanisms, transformers, multi-head attention, BERT, GPT
+                        </div>
+                        <span class="status-badge status-complete">✓ Complete</span>
+                    </a>
+
+                    <a href="chapter17_autoencoders_gans.html" class="chapter-card part2">
+                        <div class="chapter-number">CHAPTER 17</div>
+                        <div class="chapter-title">Autoencoders and GANs</div>
+                        <div class="chapter-description">
+                            Representation learning, autoencoders (VAE, denoising), GANs, DCGANs, StyleGAN
+                        </div>
+                        <span class="status-badge status-complete">✓ Complete</span>
+                    </a>
+
+                    <a href="chapter18_reinforcement_learning.html" class="chapter-card part2">
+                        <div class="chapter-number">CHAPTER 18</div>
+                        <div class="chapter-title">Reinforcement Learning</div>
+                        <div class="chapter-description">
+                            MDPs, Q-learning, Deep Q-Networks (DQN), policy gradients, REINFORCE, TF-Agents
+                        </div>
+                        <span class="status-badge status-complete">✓ Complete</span>
+                    </a>
+
+                    <a href="chapter19_deployment_scale.html" class="chapter-card part2">
+                        <div class="chapter-number">CHAPTER 19</div>
+                        <div class="chapter-title">Training and Deploying at Scale</div>
+                        <div class="chapter-description">
+                            TensorFlow Serving, TFLite, distributed training, data parallelism, edge deployment
+                        </div>
+                        <span class="status-badge status-complete">✓ Complete</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <h3>📊 About This Compendium</h3>
+            <p>
+                This interactive visual compendium provides comprehensive graphical representations 
+                of all key concepts from "Hands-On Machine Learning with 
+                Scikit-Learn, Keras & TensorFlow" by Aurélien Géron - covering all 19 chapters.
+            </p>
+            <p style="margin-top: 15px;">
+                Each chapter includes mathematical formulas, interactive charts, detailed explanations, 
+                and visual diagrams to help understand machine learning concepts from fundamentals to 
+                deep learning, NLP, reinforcement learning, and production deployment.
+            </p>
+        </div>
+    </div>
+</body>
+</html>

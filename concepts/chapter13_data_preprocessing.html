@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Chapter 13: Loading and Preprocessing Data</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #4facfe;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.2em;
+        }
+        
+        .section {
+            margin-bottom: 50px;
+            padding: 30px;
+            background: linear-gradient(to right, #f0f9ff, #fff);
+            border-radius: 15px;
+            border-left: 5px solid #4facfe;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+        }
+        
+        h2 {
+            color: #00f2fe;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            display: flex;
+            align-items: center;
+        }
+        
+        h2::before {
+            content: "🔄";
+            margin-right: 10px;
+        }
+        
+        canvas {
+            background: white;
+            border-radius: 8px;
+        }
+        
+        .description {
+            background: #e6f7ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #4facfe;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .key-insight {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #ff6b6b;
+            font-weight: 500;
+        }
+        
+        .key-insight::before {
+            content: "💡 ";
+            font-size: 1.5em;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 20px 0;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Chapter 13: Loading and Preprocessing Data</h1>
+        <div class="subtitle">Efficient Data Pipelines with TensorFlow</div>
+        
+        <!-- Data Pipeline Architecture -->
+        <div class="section">
+            <h2>Data Pipeline Architecture</h2>
+            <div class="description">
+                TensorFlow's tf.data API creates efficient data pipelines that transform raw data through multiple stages: loading, decoding, shuffling, batching, and prefetching to keep the GPU busy.
+            </div>
+            <canvas id="pipelineCanvas" width="1200" height="450"></canvas>
+            <div class="key-insight">
+                Key transformations: map() for transformations, shuffle() for randomness, batch() for mini-batches, prefetch() for overlapping I/O and computation.
+            </div>
+        </div>
+        
+        <!-- Prefetching Timeline -->
+        <div class="section">
+            <h2>Prefetching: Reducing Idle Time</h2>
+            <div class="description">
+                Prefetching loads the next batch while the GPU processes the current batch, dramatically reducing idle time. Without prefetching, the GPU waits for data; with it, data is ready when needed.
+            </div>
+            <canvas id="prefetchCanvas" width="1200" height="500"></canvas>
+            <div class="key-insight">
+                Use .prefetch(tf.data.AUTOTUNE) to automatically tune the prefetch buffer size for optimal performance.
+            </div>
+        </div>
+        
+        <!-- Performance Comparison -->
+        <div class="section">
+            <h2>Pipeline Optimization Impact</h2>
+            <div class="description">
+                Proper pipeline optimization (caching, shuffling, batching, prefetching, parallel processing) can achieve 10-50x speedup compared to naive data loading.
+            </div>
+            <div class="chart-container">
+                <canvas id="performanceChart"></canvas>
+            </div>
+            <div class="key-insight">
+                Best practices: Cache after expensive operations, shuffle before batching, use parallel map(), always prefetch.
+            </div>
+        </div>
+        
+        <!-- Embedding Visualization -->
+        <div class="section">
+            <h2>Categorical Embeddings</h2>
+            <div class="description">
+                Embeddings convert high-dimensional categorical data (like words or user IDs) into dense low-dimensional vectors, learning semantic relationships. Similar categories cluster together in embedding space.
+            </div>
+            <canvas id="embeddingCanvas" width="1200" height="500"></canvas>
+            <div class="key-insight">
+                Embedding dimension rule of thumb: min(50, number_of_categories / 2). Embeddings are learned end-to-end with the model.
+            </div>
+        </div>
+        
+        <!-- Data Augmentation -->
+        <div class="section">
+            <h2>Data Augmentation Pipeline</h2>
+            <div class="description">
+                Data augmentation artificially expands training data by applying random transformations (rotation, flip, crop, brightness) to create variations, helping models generalize better.
+            </div>
+            <canvas id="augmentationCanvas" width="1200" height="400"></canvas>
+            <div class="key-insight">
+                Apply augmentation on-the-fly during training using tf.image operations for efficiency. Each epoch sees different variations.
+            </div>
+
+            <!-- Key Takeaways -->
+            <div class="section">
+                <h2>💡 Key Takeaways</h2>
+                <div class="description">
+                    <h3>Essential Concepts from Chapter 13:</h3>
+                    <ul style="line-height: 2; color: #333;">
+                        <li><strong>tf.data API:</strong> Efficient data pipelines for loading and transforming large datasets</li>
+                        <li><strong>Prefetching:</strong> Load next batch while GPU trains current batch; maximizes hardware utilization</li>
+                        <li><strong>Pipeline Operations:</strong> Chain map, batch, shuffle, repeat for data transformations</li>
+                        <li><strong>TFRecord Format:</strong> Efficient binary format based on Protocol Buffers for storing large datasets</li>
+                        <li><strong>Embeddings:</strong> Dense, trainable vectors for categorical features; crucial for high-cardinality data</li>
+                        <li><strong>One-Hot Encoding:</strong> Sparse representation for categories; simple but memory-intensive</li>
+                        <li><strong>Data Augmentation:</strong> Generate variations (rotate, flip, crop) to increase training data</li>
+                        <li><strong>TF Transform:</strong> Preprocess data once, export function to avoid training/serving skew</li>
+                        <li><strong>Interleaving:</strong> Read from multiple files in parallel to improve throughput</li>
+                        <li><strong>TFDS:</strong> Ready-to-use datasets (MNIST, ImageNet) with simple API access</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Data Pipeline Canvas
+            const pipelineCanvas = document.getElementById('pipelineCanvas');
+            if (pipelineCanvas) {
+                const ctx = pipelineCanvas.getContext('2d');
+                
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('TensorFlow Data Pipeline: Raw Data → Model', 600, 30);
+                
+                const stages = [
+                    {x: 150, label: 'Read Files', icon: '📁', color: '#3498db'},
+                    {x: 320, label: 'Decode', icon: '🔓', color: '#2ecc71'},
+                    {x: 490, label: 'Shuffle', icon: '🔀', color: '#f39c12'},
+                    {x: 660, label: 'Batch', icon: '📦', color: '#e74c3c'},
+                    {x: 830, label: 'Prefetch', icon: '⚡', color: '#9b59b6'},
+                    {x: 1000, label: 'Model', icon: '🧠', color: '#1abc9c'}
+                ];
+                
+                stages.forEach((stage, i) => {
+                    // Box
+                    ctx.fillStyle = stage.color;
+                    ctx.beginPath();
+                    ctx.roundRect(stage.x - 60, 100, 120, 80, 10);
+                    ctx.fill();
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                    
+                    // Icon
+                    ctx.font = '32px Arial';
+                    ctx.fillText(stage.icon, stage.x, 135);
+                    
+                    // Label
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 14px Arial';
+                    ctx.fillText(stage.label, stage.x, 165);
+                    
+                    // Arrow to next
+                    if (i < stages.length - 1) {
+                        ctx.strokeStyle = '#666';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.moveTo(stage.x + 60, 140);
+                        ctx.lineTo(stages[i + 1].x - 60, 140);
+                        ctx.stroke();
+                        
+                        // Arrowhead
+                        ctx.beginPath();
+                        ctx.moveTo(stages[i + 1].x - 60, 140);
+                        ctx.lineTo(stages[i + 1].x - 72, 135);
+                        ctx.lineTo(stages[i + 1].x - 72, 145);
+                        ctx.closePath();
+                        ctx.fillStyle = '#666';
+                        ctx.fill();
+                    }
+                });
+                
+                // Details
+                const details = [
+                    {x: 150, y: 220, text: 'CSV, Images,\nTFRecord'},
+                    {x: 320, y: 220, text: 'Parse JSON,\nDecode Images'},
+                    {x: 490, y: 220, text: 'Buffer Size\n1000+'},
+                    {x: 660, y: 220, text: 'Mini-batch\n32, 64, 128'},
+                    {x: 830, y: 220, text: 'Overlap I/O\n& Compute'},
+                    {x: 1000, y: 220, text: 'Training\nReady'}
+                ];
+                
+                ctx.fillStyle = '#666';
+                ctx.font = '12px Arial';
+                details.forEach(detail => {
+                    const lines = detail.text.split('\n');
+                    lines.forEach((line, i) => {
+                        ctx.fillText(line, detail.x, detail.y + i * 16);
+                    });
+                });
+                
+                // Timeline
+                ctx.strokeStyle = '#ddd';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(100, 320);
+                ctx.lineTo(1100, 320);
+                ctx.stroke();
+                
+                // Data flow example
+                ctx.fillStyle = '#4facfe';
+                ctx.font = 'bold 14px Arial';
+                ctx.textAlign = 'left';
+                ctx.fillText('Example: dataset = (tf.data.Dataset.from_tensor_slices(files)', 100, 350);
+                ctx.fillText('         .map(decode).shuffle(1000).batch(32).prefetch(tf.data.AUTOTUNE))', 100, 370);
+                
+                // Performance note
+                ctx.fillStyle = '#e74c3c';
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('⚠ Without proper pipeline: GPU idle 70% of time!', 600, 420);
+            }
+            
+            // Prefetching Timeline
+            const prefetchCanvas = document.getElementById('prefetchCanvas');
+            if (prefetchCanvas) {
+                const ctx = prefetchCanvas.getContext('2d');
+                
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Without Prefetching vs With Prefetching', 600, 30);
+                
+                // Without prefetching
+                ctx.fillStyle = '#666';
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'left';
+                ctx.fillText('WITHOUT Prefetching:', 100, 80);
+                
+                const batches = 4;
+                const batchWidth = 200;
+                const gap = 50;
+                let xPos = 150;
+                
+                for (let i = 0; i < batches; i++) {
+                    // CPU load data
+                    ctx.fillStyle = '#e74c3c';
+                    ctx.fillRect(xPos, 100, batchWidth, 40);
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(xPos, 100, batchWidth, 40);
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 12px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('CPU: Load Data', xPos + batchWidth / 2, 125);
+                    
+                    // GPU idle
+                    ctx.fillStyle = '#bbb';
+                    ctx.fillRect(xPos, 150, batchWidth, 40);
+                    ctx.strokeStyle = '#333';
+                    ctx.strokeRect(xPos, 150, batchWidth, 40);
+                    ctx.fillStyle = '#666';
+                    ctx.fillText('GPU: IDLE ⏸', xPos + batchWidth / 2, 175);
+                    
+                    xPos += batchWidth + gap;
+                    
+                    // GPU train
+                    ctx.fillStyle = '#2ecc71';
+                    ctx.fillRect(xPos, 150, batchWidth, 40);
+                    ctx.strokeStyle = '#333';
+                    ctx.strokeRect(xPos, 150, batchWidth, 40);
+                    ctx.fillStyle = 'white';
+                    ctx.fillText('GPU: Train', xPos + batchWidth / 2, 175);
+                    
+                    // CPU idle
+                    ctx.fillStyle = '#bbb';
+                    ctx.fillRect(xPos, 100, batchWidth, 40);
+                    ctx.strokeStyle = '#333';
+                    ctx.strokeRect(xPos, 100, batchWidth, 40);
+                    ctx.fillStyle = '#666';
+                    ctx.fillText('CPU: IDLE ⏸', xPos + batchWidth / 2, 125);
+                    
+                    xPos += batchWidth + gap;
+                }
+                
+                // With prefetching
+                ctx.fillStyle = '#666';
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'left';
+                ctx.fillText('WITH Prefetching (Parallel):', 100, 260);
+                
+                xPos = 150;
+                for (let i = 0; i < batches; i++) {
+                    // CPU load data (overlapping)
+                    ctx.fillStyle = '#f39c12';
+                    ctx.fillRect(xPos, 280, batchWidth * 2 + gap, 40);
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(xPos, 280, batchWidth * 2 + gap, 40);
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 12px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('CPU: Load Next Batch (Async)', xPos + (batchWidth * 2 + gap) / 2, 305);
+                    
+                    // GPU train (concurrent)
+                    ctx.fillStyle = '#2ecc71';
+                    ctx.fillRect(xPos, 330, batchWidth * 2 + gap, 40);
+                    ctx.strokeStyle = '#333';
+                    ctx.strokeRect(xPos, 330, batchWidth * 2 + gap, 40);
+                    ctx.fillStyle = 'white';
+                    ctx.fillText('GPU: Train Current Batch', xPos + (batchWidth * 2 + gap) / 2, 355);
+                    
+                    xPos += batchWidth * 2 + gap;
+                }
+                
+                // Time comparison
+                ctx.strokeStyle = '#e74c3c';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(150, 210);
+                ctx.lineTo(1050, 210);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                ctx.strokeStyle = '#2ecc71';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(150, 390);
+                ctx.lineTo(600, 390);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                // Labels
+                ctx.fillStyle = '#e74c3c';
+                ctx.font = 'bold 14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Total Time: 2X', 1050, 225);
+                
+                ctx.fillStyle = '#2ecc71';
+                ctx.fillText('Total Time: X (2x faster!)', 600, 405);
+                
+                // Legend
+                ctx.fillStyle = '#333';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'left';
+                ctx.fillText('⏸ = Wasted time waiting', 100, 450);
+                ctx.fillText('⚡ Prefetching eliminates idle time by overlapping operations', 100, 475);
+            }
+            
+            // Performance Chart
+            const performanceCtx = document.getElementById('performanceChart');
+            if (performanceCtx) {
+                new Chart(performanceCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Naive\nLoading', 'With\nBatching', '+ Caching', '+ Parallel\nMap', '+ Prefetch\n(Full Pipeline)'],
+                        datasets: [{
+                            label: 'Training Time (seconds)',
+                            data: [450, 280, 180, 95, 42],
+                            backgroundColor: [
+                                '#e74c3c',
+                                '#f39c12',
+                                '#f1c40f',
+                                '#2ecc71',
+                                '#27ae60'
+                            ],
+                            borderColor: '#333',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Data Pipeline Optimization Impact',
+                                font: { size: 18 }
+                            },
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Time (seconds)'
+                                }
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Pipeline Configuration'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Embedding Visualization
+            const embeddingCanvas = document.getElementById('embeddingCanvas');
+            if (embeddingCanvas) {
+                const ctx = embeddingCanvas.getContext('2d');
+                
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Categorical Embeddings: High-Dim → Low-Dim Semantic Space', 600, 30);
+                
+                // High dimensional (one-hot)
+                ctx.fillStyle = '#666';
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'left';
+                ctx.fillText('Input: One-Hot Encoded (High-Dim)', 100, 80);
+                
+                const categories = ['cat', 'dog', 'bird', 'fish', 'horse'];
+                let yPos = 110;
+                
+                categories.forEach((cat, i) => {
+                    ctx.fillStyle = '#3498db';
+                    ctx.font = '14px Arial';
+                    ctx.fillText(cat + ':', 100, yPos);
+                    
+                    // One-hot vector
+                    for (let j = 0; j < 5; j++) {
+                        ctx.fillStyle = i === j ? '#e74c3c' : '#ecf0f1';
+                        ctx.fillRect(150 + j * 30, yPos - 15, 25, 20);
+                        ctx.strokeStyle = '#333';
+                        ctx.lineWidth = 1;
+                        ctx.strokeRect(150 + j * 30, yPos - 15, 25, 20);
+                        
+                        ctx.fillStyle = i === j ? 'white' : '#333';
+                        ctx.font = 'bold 10px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(i === j ? '1' : '0', 162.5 + j * 30, yPos);
+                    }
+                    
+                    yPos += 35;
+                });
+                
+                // Arrow
+                ctx.strokeStyle = '#f39c12';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(300, 200);
+                ctx.lineTo(400, 200);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(400, 200);
+                ctx.lineTo(385, 190);
+                ctx.lineTo(385, 210);
+                ctx.closePath();
+                ctx.fillStyle = '#f39c12';
+                ctx.fill();
+                
+                ctx.font = 'bold 14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Embedding', 350, 220);
+                ctx.fillText('Layer', 350, 237);
+                
+                // Embedding space (2D projection)
+                ctx.fillStyle = '#666';
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'left';
+                ctx.fillText('Output: Dense Embeddings (Low-Dim)', 500, 80);
+                
+                // 2D space
+                ctx.strokeStyle = '#ddd';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(500, 400);
+                ctx.lineTo(1100, 400);
+                ctx.moveTo(500, 400);
+                ctx.lineTo(500, 100);
+                ctx.stroke();
+                
+                ctx.fillStyle = '#666';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Embedding Dim 1 →', 800, 425);
+                ctx.save();
+                ctx.translate(480, 250);
+                ctx.rotate(-Math.PI / 2);
+                ctx.fillText('Embedding Dim 2 →', 0, 0);
+                ctx.restore();
+                
+                // Plot embeddings (similar animals cluster)
+                const embeddings = [
+                    {x: 650, y: 180, label: 'cat', color: '#e74c3c'},
+                    {x: 700, y: 200, label: 'dog', color: '#e74c3c'},
+                    {x: 620, y: 220, label: 'horse', color: '#e74c3c'},
+                    {x: 900, y: 320, label: 'bird', color: '#3498db'},
+                    {x: 950, y: 300, label: 'fish', color: '#2ecc71'}
+                ];
+                
+                // Cluster regions
+                ctx.fillStyle = 'rgba(231, 76, 60, 0.1)';
+                ctx.beginPath();
+                ctx.ellipse(660, 200, 80, 60, 0, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                ctx.fillStyle = '#666';
+                ctx.font = '12px Arial';
+                ctx.fillText('Mammals', 660, 270);
+                
+                embeddings.forEach(emb => {
+                    ctx.fillStyle = emb.color;
+                    ctx.beginPath();
+                    ctx.arc(emb.x, emb.y, 12, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    
+                    ctx.fillStyle = '#333';
+                    ctx.font = 'bold 12px Arial';
+                    ctx.fillText(emb.label, emb.x, emb.y - 20);
+                });
+                
+                ctx.fillStyle = '#2ecc71';
+                ctx.font = '12px Arial';
+                ctx.fillText('Similar semantics → Similar vectors!', 800, 460);
+            }
+            
+            // Data Augmentation
+            const augmentationCanvas = document.getElementById('augmentationCanvas');
+            if (augmentationCanvas) {
+                const ctx = augmentationCanvas.getContext('2d');
+                
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Data Augmentation: Original → Augmented Variations', 600, 30);
+                
+                // Original image (simplified as rectangle)
+                ctx.fillStyle = '#3498db';
+                ctx.fillRect(100, 100, 150, 200);
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(100, 100, 150, 200);
+                
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 16px Arial';
+                ctx.fillText('Original', 175, 190);
+                ctx.fillText('Image', 175, 210);
+                
+                ctx.fillStyle = '#333';
+                ctx.font = '14px Arial';
+                ctx.fillText('Original', 175, 330);
+                
+                // Augmentations
+                const augmentations = [
+                    {x: 350, y: 100, label: 'Rotated', transform: () => {
+                        ctx.save();
+                        ctx.translate(425, 200);
+                        ctx.rotate(0.3);
+                        ctx.fillRect(-75, -100, 150, 200);
+                        ctx.strokeRect(-75, -100, 150, 200);
+                        ctx.restore();
+                    }},
+                    {x: 550, y: 100, label: 'Flipped', transform: () => {
+                        ctx.save();
+                        ctx.translate(625, 100);
+                        ctx.scale(-1, 1);
+                        ctx.fillRect(0, 0, 150, 200);
+                        ctx.strokeRect(0, 0, 150, 200);
+                        ctx.restore();
+                    }},
+                    {x: 750, y: 100, label: 'Cropped', transform: () => {
+                        ctx.fillRect(775, 120, 120, 160);
+                        ctx.strokeRect(775, 120, 120, 160);
+                    }},
+                    {x: 950, y: 100, label: 'Brightness', transform: () => {
+                        ctx.fillStyle = '#5dade2';
+                        ctx.fillRect(950, 100, 150, 200);
+                        ctx.strokeRect(950, 100, 150, 200);
+                    }}
+                ];
+                
+                augmentations.forEach(aug => {
+                    ctx.fillStyle = '#2ecc71';
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 3;
+                    aug.transform();
+                    
+                    ctx.fillStyle = '#333';
+                    ctx.font = '14px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(aug.label, aug.x + 75, 330);
+                });
+                
+                // Annotation
+                ctx.fillStyle = '#e74c3c';
+                ctx.font = 'bold 16px Arial';
+                ctx.fillText('Each epoch: New random augmentations applied!', 600, 380);
+            }
+        });
+    </script>
+</body>
+</html>

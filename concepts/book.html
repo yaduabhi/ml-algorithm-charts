@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Machine Learning Visual Compendium - Complete Book</title>
+    <style>
+        @media print {
+            .no-print { display: none; }
+            .page-break { page-break-before: always; }
+            body { background: white; }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            line-height: 1.8;
+            color: #333;
+            background: #f5f5f5;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .book-container {
+            background: white;
+            padding: 60px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.1);
+        }
+
+        /* Cover Page */
+        .cover-page {
+            text-align: center;
+            padding: 100px 0;
+            border-bottom: 3px solid #667eea;
+            margin-bottom: 60px;
+        }
+
+        .cover-page h1 {
+            font-size: 3.5em;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .cover-page .subtitle {
+            font-size: 1.8em;
+            color: #764ba2;
+            margin-bottom: 40px;
+            font-style: italic;
+        }
+
+        .cover-page .author {
+            font-size: 1.5em;
+            margin: 40px 0;
+            color: #555;
+        }
+
+        .cover-page .edition {
+            font-size: 1.2em;
+            color: #888;
+            margin-top: 20px;
+        }
+
+        /* Copyright Page */
+        .copyright-page {
+            padding: 40px 0;
+            border-bottom: 2px solid #ddd;
+            margin-bottom: 60px;
+            font-size: 0.95em;
+            line-height: 2;
+        }
+
+        .copyright-page h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .copyright-page p {
+            margin: 15px 0;
+        }
+
+        .copyright-page .highlight {
+            background: #fff3cd;
+            padding: 20px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+            font-weight: 500;
+        }
+
+        /* Table of Contents */
+        .toc {
+            padding: 40px 0;
+            margin-bottom: 60px;
+        }
+
+        .toc h2 {
+            font-size: 2.5em;
+            color: #667eea;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .toc .part-section {
+            margin: 40px 0;
+        }
+
+        .toc .part-title {
+            font-size: 1.8em;
+            color: #764ba2;
+            margin: 30px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #764ba2;
+        }
+
+        .toc ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .toc li {
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 1.1em;
+        }
+
+        .toc .chapter-number {
+            color: #667eea;
+            font-weight: bold;
+            display: inline-block;
+            width: 120px;
+        }
+
+        .toc .page-number {
+            float: right;
+            color: #888;
+        }
+
+        /* Chapter Styling */
+        .chapter {
+            margin-bottom: 80px;
+        }
+
+        .chapter-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            margin: 0 -60px 40px -60px;
+            text-align: center;
+        }
+
+        .chapter-header h2 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .chapter-header .chapter-subtitle {
+            font-size: 1.3em;
+            opacity: 0.9;
+            font-style: italic;
+        }
+
+        .chapter-content {
+            padding: 20px 0;
+        }
+
+        .chapter-content h3 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin: 40px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .chapter-content h4 {
+            color: #764ba2;
+            font-size: 1.4em;
+            margin: 30px 0 15px 0;
+        }
+
+        .chapter-content p {
+            margin: 15px 0;
+            text-align: justify;
+        }
+
+        .chapter-content ul {
+            margin: 20px 0 20px 40px;
+        }
+
+        .chapter-content li {
+            margin: 10px 0;
+        }
+
+        .key-concept {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 25px 0;
+            border-left: 5px solid #667eea;
+            border-radius: 5px;
+        }
+
+        .key-concept strong {
+            color: #667eea;
+        }
+
+        .key-takeaway {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 25px;
+            margin: 30px 0;
+            border-radius: 8px;
+            border-left: 5px solid #e17055;
+        }
+
+        .key-takeaway h4 {
+            color: #d63031;
+            margin-bottom: 15px;
+        }
+
+        .key-takeaway::before {
+            content: "💡 ";
+            font-size: 1.5em;
+        }
+
+        /* Navigation */
+        .nav-buttons {
+            margin: 40px 0;
+            text-align: center;
+        }
+
+        .nav-buttons button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            margin: 0 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: transform 0.2s;
+        }
+
+        .nav-buttons button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Footer */
+        .book-footer {
+            text-align: center;
+            padding: 40px 0;
+            margin-top: 60px;
+            border-top: 2px solid #ddd;
+            color: #888;
+        }
+
+        /* Download Buttons */
+        .download-section {
+            background: #f8f9fa;
+            padding: 30px;
+            margin: 40px 0;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .download-section h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .download-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            margin: 10px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 1.1em;
+            transition: transform 0.2s;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="book-container">
+        <!-- Cover Page -->
+        <div class="cover-page page-break">
+            <h1>Machine Learning<br>Visual Compendium</h1>
+            <div class="subtitle">A Complete Visual Guide to Machine Learning & Deep Learning</div>
+            <div class="author">
+                <p><strong>Created by:</strong> Abhishek Kumar</p>
+                <p style="font-size: 0.9em; margin-top: 20px;">
+                    Inspired by "Hands-On Machine Learning with Scikit-Learn, Keras & TensorFlow"<br>
+                    by Aurélien Géron
+                </p>
+            </div>
+            <div class="edition">
+                Complete Edition - All 19 Chapters<br>
+                December 2025
+            </div>
+        </div>
+
+        <!-- Copyright Page -->
+        <div class="copyright-page page-break">
+            <h2>Copyright & Attribution</h2>
+            
+            <div class="highlight">
+                <strong>Copyright © 2025 Abhishek Kumar. All rights reserved.</strong>
+            </div>
+
+            <p><strong>Author/Creator:</strong> Abhishek Kumar</p>
+            <p><strong>Publication Date:</strong> December 2025</p>
+            <p><strong>Edition:</strong> First Edition - Complete Visual Compendium</p>
+
+            <h3 style="color: #667eea; margin-top: 30px;">Attribution & Inspiration</h3>
+            <p>
+                This visual compendium is inspired by and based on concepts from 
+                <strong>"Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow (2nd Edition)"</strong> 
+                by <strong>Aurélien Géron</strong>, published by O'Reilly Media.
+            </p>
+
+            <p>
+                The original book by Aurélien Géron provides comprehensive coverage of machine learning 
+                concepts and practical implementations. This compendium transforms those concepts into 
+                interactive visual representations and educational materials.
+            </p>
+
+            <h3 style="color: #667eea; margin-top: 30px;">Rights & Usage</h3>
+            <p>
+                <strong>All original visualizations, diagrams, interactive charts, and educational content 
+                in this compendium are created by and owned by Abhishek Kumar.</strong>
+            </p>
+
+            <p>
+                The conceptual frameworks, algorithms, and theoretical foundations are based on established 
+                machine learning principles as presented in Aurélien Géron's work and other academic sources.
+            </p>
+
+            <h3 style="color: #667eea; margin-top: 30px;">Disclaimer</h3>
+            <p>
+                This is an educational resource created for learning purposes. While every effort has been 
+                made to ensure accuracy, the author makes no warranties about the completeness, reliability, 
+                or accuracy of this information.
+            </p>
+
+            <h3 style="color: #667eea; margin-top: 30px;">Acknowledgments</h3>
+            <p>
+                Special thanks to Aurélien Géron for his outstanding work in making machine learning 
+                accessible through his comprehensive book. This visual compendium aims to complement 
+                traditional learning materials with interactive visual aids.
+            </p>
+
+            <p style="margin-top: 30px; font-style: italic;">
+                For educational and personal use. All visualizations and custom content © 2025 Abhishek Kumar.
+            </p>
+        </div>
+
+        <!-- Table of Contents -->
+        <div class="toc page-break">
+            <h2>Table of Contents</h2>
+
+            <div class="part-section">
+                <div class="part-title">Part I: The Fundamentals of Machine Learning</div>
+                <ul>
+                    <li>
+                        <span class="chapter-number">Chapter 1</span>
+                        The Machine Learning Landscape
+                        <span class="page-number">1</span>
+                    </li>
+                    <li>
+                        <span class="chapter-number">Chapter 2</span>
+                        End-to-End Machine Learning Project
+                        <span class="page-number">15</span>
+                    </li>
+                    <li>
+                        <span class="chapter-number">Chapter 3</span>
+                        Classification
+                        <span class="page-number">32</span>
+                    </li>
+                    <li>
+                        <span class="chapter-number">Chapter 4</span>
+                        Training Models
+                        <span class="page-number">48</span>
+                    </li>
+                    <li>
+                        <span class="chapter-number">Chapter 5</span>
+                        Support Vector Machines
+                        <span class="page-number">67</span>
+                    </li>
+                    <li>
+                        <span class="chapter-number">Chapter 6</span>
+                        Decision Trees
+                        <span class="page-number">82</span>
+                    </li>
+                    <li>
+                        <span class="chapter-number">Chapter 7</span>
+                        Ensemble Learning and Random Forests
+                        <span class="page-number">96</span>
+                    </li>
+                    <li>
+                        <span class="chapter-number">Chapter 8</span>
+                        Dimensionality Reduction
+                        <span class="page-number">112</span>
+                    </li>
+                    <li>
+                        <span class="chapter-number">Chapter 9</span>
+                        Unsupervised Learning Techniques
+                        <span class="page-number">128</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="part-section">
+                <div class="part-title">Part II: Neural Networks and Deep Learning</div>
+                <ul>
+                    <li>
+                        <span class="chapter-number">Chapter 10</span>
+                        Introduction to Artificial Neural Networks with Keras
+                        <span class="page-number">145</span>
+                    </li>
+                    <li>
+                        <span class="chapter-number">Chapter 11</span>
+                        Training Deep Neural Networks
+                        <span class="page-number">162</span>
+                    </li>
+                    <li>
+                        <span class="chapter-number">Chapter 12</span>
+                        Custom Models and Training with TensorFlow
+                        <span class="page-number">182</span>
+                    </li>
+                    <li>
+                        <span class="chapter-number">Chapter 13</span>
+                        Loading and Preprocessing Data with TensorFlow
+                        <span class="page-number">198</span>
+                    </li>
+                    <li>
+                        <span class="chapter-number">Chapter 14</span>
+                        Deep Computer Vision Using Convolutional Neural Networks
+                        <span class="page-number">215</span>
+                    </li>
+                    <li>
+                        <span class="chapter-number">Chapter 15</span>
+                        Processing Sequences Using RNNs and CNNs
+                        <span class="page-number">235</span>
+                    </li>
+                    <li>
+                        <span class="chapter-number">Chapter 16</span>
+                        Natural Language Processing with RNNs and Attention
+                        <span class="page-number">253</span>
+                    </li>
+                    <li>
+                        <span class="chapter-number">Chapter 17</span>
+                        Representation Learning and Generative Learning
+                        <span class="page-number">272</span>
+                    </li>
+                    <li>
+                        <span class="chapter-number">Chapter 18</span>
+                        Reinforcement Learning
+                        <span class="page-number">289</span>
+                    </li>
+                    <li>
+                        <span class="chapter-number">Chapter 19</span>
+                        Training and Deploying TensorFlow Models at Scale
+                        <span class="page-number">306</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Download Section (No Print) -->
+        <div class="download-section no-print">
+            <h3>📥 Download This Book</h3>
+            <p>Access the complete book in multiple formats:</p>
+            <a href="index.html" class="download-btn">📱 Interactive Web Version</a>
+            <button onclick="window.print()" class="download-btn">📄 Print to PDF</button>
+            <a href="book_epub_structure.html" class="download-btn">📚 EPUB Info</a>
+        </div>
+
+        <!-- Introduction -->
+        <div class="chapter page-break">
+            <div class="chapter-header">
+                <h2>Introduction</h2>
+                <div class="chapter-subtitle">Welcome to Machine Learning Visual Compendium</div>
+            </div>
+            <div class="chapter-content">
+                <h3>About This Book</h3>
+                <p>
+                    Welcome to the <strong>Machine Learning Visual Compendium</strong>, a comprehensive 
+                    visual guide covering all essential concepts in machine learning and deep learning. 
+                    This book transforms complex algorithms and mathematical concepts into clear, 
+                    intuitive visualizations.
+                </p>
+
+                <h3>What Makes This Book Different</h3>
+                <p>
+                    Unlike traditional textbooks, this compendium emphasizes visual learning through:
+                </p>
+                <ul>
+                    <li><strong>Interactive Visualizations:</strong> Over 100 custom diagrams and charts illustrating key concepts</li>
+                    <li><strong>Clear Explanations:</strong> Complex topics broken down into digestible sections</li>
+                    <li><strong>Comprehensive Coverage:</strong> All 19 chapters from fundamentals to deployment</li>
+                    <li><strong>Key Takeaways:</strong> Every chapter includes summarized learning points</li>
+                    <li><strong>Progressive Learning:</strong> Structured path from basics to advanced topics</li>
+                </ul>
+
+                <h3>Who This Book Is For</h3>
+                <p>
+                    This compendium is designed for:
+                </p>
+                <ul>
+                    <li>Students learning machine learning concepts</li>
+                    <li>Data scientists seeking visual references</li>
+                    <li>Engineers implementing ML systems</li>
+                    <li>Researchers exploring deep learning architectures</li>
+                    <li>Anyone interested in understanding AI fundamentals</li>
+                </ul>
+
+                <h3>How to Use This Book</h3>
+                <p>
+                    <strong>For Beginners:</strong> Start with Part I (Chapters 1-9) to build a solid 
+                    foundation in classical machine learning before moving to deep learning topics.
+                </p>
+                <p>
+                    <strong>For Advanced Learners:</strong> Jump directly to Part II (Chapters 10-19) 
+                    for neural networks, deep learning architectures, and deployment strategies.
+                </p>
+                <p>
+                    <strong>As a Reference:</strong> Use the comprehensive Table of Contents and Key 
+                    Takeaways sections to quickly find and review specific topics.
+                </p>
+
+                <h3>Inspiration & Attribution</h3>
+                <p>
+                    This visual compendium is inspired by Aurélien Géron's excellent book 
+                    <em>"Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow"</em>. 
+                    While the conceptual foundations are based on established machine learning 
+                    principles, all visualizations, diagrams, and interactive content in this 
+                    compendium are original creations.
+                </p>
+
+                <div class="key-takeaway">
+                    <h4>Getting Started</h4>
+                    <p>
+                        Each chapter includes visual explanations, key concepts, and takeaway summaries. 
+                        For the best experience, access the interactive web version where charts and 
+                        visualizations come to life. This printed/PDF version captures all essential 
+                        content for offline reference.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter Summaries (Condensed for Book Format) -->
+        <div class="chapter page-break">
+            <div class="chapter-header">
+                <h2>Part I: The Fundamentals of Machine Learning</h2>
+                <div class="chapter-subtitle">Chapters 1-9: Building Your ML Foundation</div>
+            </div>
+            <div class="chapter-content">
+                <h3>Chapter 1: The Machine Learning Landscape</h3>
+                <div class="key-concept">
+                    <p><strong>Core Concept:</strong> Machine Learning is about programming computers to learn from data rather than explicit rules.</p>
+                </div>
+                <p>
+                    This chapter establishes fundamental ML concepts including supervised vs unsupervised learning, 
+                    batch vs online learning, and the main challenges: insufficient data, poor quality, irrelevant 
+                    features, overfitting, and underfitting.
+                </p>
+                <div class="key-takeaway">
+                    <h4>Key Takeaways</h4>
+                    <ul>
+                        <li>Supervised learning uses labeled data for classification & regression</li>
+                        <li>Unsupervised learning finds patterns in unlabeled data</li>
+                        <li>Overfitting: too complex, memorizes training data</li>
+                        <li>Underfitting: too simple, cannot learn patterns</li>
+                        <li>Main challenges: data quality, quantity, and relevance</li>
+                    </ul>
+                </div>
+
+                <h3>Chapter 2: End-to-End Machine Learning Project</h3>
+                <div class="key-concept">
+                    <p><strong>Core Concept:</strong> Real-world ML projects follow a systematic pipeline from data fetching to model deployment.</p>
+                </div>
+                <p>
+                    Using California Housing Prices as a case study, this chapter demonstrates the complete ML 
+                    workflow including data exploration, feature engineering, model training, and evaluation.
+                </p>
+                <div class="key-takeaway">
+                    <h4>Key Takeaways</h4>
+                    <ul>
+                        <li>RMSE measures standard deviation of errors</li>
+                        <li>Stratified sampling ensures representative test sets</li>
+                        <li>Feature engineering creates powerful new attributes</li>
+                        <li>Pipelines automate data preparation steps</li>
+                        <li>Cross-validation provides robust performance estimates</li>
+                    </ul>
+                </div>
+
+                <h3>Chapter 3: Classification</h3>
+                <div class="key-concept">
+                    <p><strong>Core Concept:</strong> Classification assigns instances to predefined categories using various performance metrics.</p>
+                </div>
+                <p>
+                    Explores binary and multiclass classification using MNIST dataset, introducing confusion matrices, 
+                    precision/recall trade-offs, F1 scores, and ROC curves.
+                </p>
+
+                <h3>Chapter 4: Training Models</h3>
+                <div class="key-concept">
+                    <p><strong>Core Concept:</strong> Understanding the mathematics behind training algorithms enables better model selection and tuning.</p>
+                </div>
+                <p>
+                    Dives into linear regression, gradient descent variants, polynomial regression, and regularization 
+                    techniques (Ridge, Lasso, Elastic Net) to prevent overfitting.
+                </p>
+
+                <h3>Chapter 5: Support Vector Machines</h3>
+                <div class="key-concept">
+                    <p><strong>Core Concept:</strong> SVMs fit the widest possible margin between classes, using kernel tricks for nonlinear problems.</p>
+                </div>
+                <p>
+                    Covers linear and nonlinear SVM classification, the kernel trick for high-dimensional 
+                    transformations, and SVM regression techniques.
+                </p>
+
+                <h3>Chapter 6: Decision Trees</h3>
+                <div class="key-concept">
+                    <p><strong>Core Concept:</strong> Decision trees split data using impurity measures, creating interpretable flowchart-like models.</p>
+                </div>
+                <p>
+                    Explains CART algorithm, Gini impurity vs entropy, decision boundaries, and regularization 
+                    techniques to prevent overfitting.
+                </p>
+
+                <h3>Chapter 7: Ensemble Learning and Random Forests</h3>
+                <div class="key-concept">
+                    <p><strong>Core Concept:</strong> Combining multiple predictors often outperforms individual models through voting or boosting.</p>
+                </div>
+                <p>
+                    Introduces voting classifiers, bagging/pasting, Random Forests, boosting (AdaBoost, Gradient 
+                    Boosting), and stacking for powerful ensemble methods.
+                </p>
+
+                <h3>Chapter 8: Dimensionality Reduction</h3>
+                <div class="key-concept">
+                    <p><strong>Core Concept:</strong> Reducing dimensions combats the curse of dimensionality while preserving essential information.</p>
+                </div>
+                <p>
+                    Covers PCA for variance preservation, manifold learning, and techniques like LLE and Kernel PCA 
+                    for nonlinear dimensionality reduction.
+                </p>
+
+                <h3>Chapter 9: Unsupervised Learning Techniques</h3>
+                <div class="key-concept">
+                    <p><strong>Core Concept:</strong> Clustering and density estimation reveal hidden patterns in unlabeled data.</p>
+                </div>
+                <p>
+                    Explores K-Means clustering, DBSCAN for arbitrary shapes, Gaussian Mixture Models for 
+                    probabilistic clustering, and anomaly detection techniques.
+                </p>
+            </div>
+        </div>
+
+        <!-- Part II Summary -->
+        <div class="chapter page-break">
+            <div class="chapter-header">
+                <h2>Part II: Neural Networks and Deep Learning</h2>
+                <div class="chapter-subtitle">Chapters 10-19: Mastering Deep Learning</div>
+            </div>
+            <div class="chapter-content">
+                <h3>Chapter 10: Introduction to Artificial Neural Networks with Keras</h3>
+                <div class="key-concept">
+                    <p><strong>Core Concept:</strong> Neural networks stack layers of neurons to learn complex patterns through backpropagation.</p>
+                </div>
+                <p>
+                    Introduces perceptrons, multilayer perceptrons, backpropagation algorithm, activation functions 
+                    (Sigmoid, ReLU, Softmax), and Keras API for building neural networks.
+                </p>
+                <div class="key-takeaway">
+                    <h4>Key Takeaways</h4>
+                    <ul>
+                        <li>Perceptrons are basic building blocks of neural networks</li>
+                        <li>Backpropagation uses chain rule to compute gradients</li>
+                        <li>ReLU is the most popular activation for hidden layers</li>
+                        <li>Keras provides three APIs: Sequential, Functional, Subclassing</li>
+                        <li>Deep networks can approximate any continuous function</li>
+                    </ul>
+                </div>
+
+                <h3>Chapter 11: Training Deep Neural Networks</h3>
+                <div class="key-concept">
+                    <p><strong>Core Concept:</strong> Deep networks require special techniques to overcome vanishing gradients and convergence challenges.</p>
+                </div>
+                <p>
+                    Addresses vanishing/exploding gradients with proper initialization, modern activation functions, 
+                    batch normalization, optimizers (Momentum, Adam), dropout regularization, and learning rate scheduling.
+                </p>
+
+                <h3>Chapter 12: Custom Models and Training with TensorFlow</h3>
+                <div class="key-concept">
+                    <p><strong>Core Concept:</strong> TensorFlow's lower-level API enables custom components and training loops for complex architectures.</p>
+                </div>
+                <p>
+                    Explores TensorFlow tensors, custom loss functions, metrics, layers, and models. Covers 
+                    @tf.function decorator, AutoGraph, and GradientTape for custom training.
+                </p>
+
+                <h3>Chapter 13: Loading and Preprocessing Data with TensorFlow</h3>
+                <div class="key-concept">
+                    <p><strong>Core Concept:</strong> Efficient data pipelines maximize hardware utilization through prefetching and parallel processing.</p>
+                </div>
+                <p>
+                    Introduces tf.data API for efficient pipelines, prefetching, TFRecord format, embeddings for 
+                    categorical features, and data augmentation techniques.
+                </p>
+
+                <h3>Chapter 14: Deep Computer Vision Using CNNs</h3>
+                <div class="key-concept">
+                    <p><strong>Core Concept:</strong> Convolutional layers preserve spatial relationships while extracting hierarchical visual features.</p>
+                </div>
+                <p>
+                    Covers convolutional and pooling layers, CNN architectures (LeNet, AlexNet, VGG, ResNet), 
+                    skip connections, transfer learning, object detection, and semantic segmentation.
+                </p>
+
+                <h3>Chapter 15: Processing Sequences Using RNNs and CNNs</h3>
+                <div class="key-concept">
+                    <p><strong>Core Concept:</strong> Recurrent networks maintain memory across time steps, essential for sequential data.</p>
+                </div>
+                <p>
+                    Explains recurrent neurons, LSTM and GRU cells for long-term dependencies, bidirectional RNNs, 
+                    and 1D CNNs as alternatives for sequence processing.
+                </p>
+
+                <h3>Chapter 16: Natural Language Processing with Attention</h3>
+                <div class="key-concept">
+                    <p><strong>Core Concept:</strong> Attention mechanisms and transformers revolutionized NLP by enabling parallel processing and long-range dependencies.</p>
+                </div>
+                <p>
+                    Introduces encoder-decoder architectures, attention mechanisms, multi-head attention, transformers, 
+                    positional encoding, and pretrained models like BERT and GPT.
+                </p>
+
+                <h3>Chapter 17: Autoencoders and GANs</h3>
+                <div class="key-concept">
+                    <p><strong>Core Concept:</strong> Generative models learn to create new data by understanding latent representations.</p>
+                </div>
+                <p>
+                    Covers autoencoders for representation learning, VAEs for generation, and GANs for adversarial 
+                    training, including DCGAN and StyleGAN architectures.
+                </p>
+
+                <h3>Chapter 18: Reinforcement Learning</h3>
+                <div class="key-concept">
+                    <p><strong>Core Concept:</strong> RL agents learn optimal policies through trial-and-error interaction with environments.</p>
+                </div>
+                <p>
+                    Explains Markov Decision Processes, Q-learning, Deep Q-Networks with experience replay, 
+                    policy gradients, and actor-critic methods.
+                </p>
+
+                <h3>Chapter 19: Training and Deploying at Scale</h3>
+                <div class="key-concept">
+                    <p><strong>Core Concept:</strong> Production ML requires optimization, distributed training, and deployment strategies.</p>
+                </div>
+                <p>
+                    Covers TensorFlow Serving, model optimization (quantization, pruning), TFLite for mobile/edge, 
+                    distributed training strategies, and cloud deployment with TPUs.
+                </p>
+            </div>
+        </div>
+
+        <!-- Conclusion -->
+        <div class="chapter page-break">
+            <div class="chapter-header">
+                <h2>Conclusion</h2>
+                <div class="chapter-subtitle">Your Journey in Machine Learning</div>
+            </div>
+            <div class="chapter-content">
+                <h3>Congratulations!</h3>
+                <p>
+                    You've completed the Machine Learning Visual Compendium, covering concepts from basic supervised 
+                    learning to advanced deep learning architectures and production deployment. This knowledge forms 
+                    a solid foundation for your machine learning journey.
+                </p>
+
+                <h3>What You've Learned</h3>
+                <div class="key-concept">
+                    <p><strong>Part I: Fundamentals</strong></p>
+                    <ul>
+                        <li>Core ML concepts and workflows</li>
+                        <li>Classification and regression techniques</li>
+                        <li>Ensemble methods and feature engineering</li>
+                        <li>Dimensionality reduction and clustering</li>
+                    </ul>
+                </div>
+
+                <div class="key-concept">
+                    <p><strong>Part II: Deep Learning</strong></p>
+                    <ul>
+                        <li>Neural network architectures and training</li>
+                        <li>CNNs for computer vision</li>
+                        <li>RNNs and Transformers for sequences</li>
+                        <li>Generative models and reinforcement learning</li>
+                        <li>Production deployment strategies</li>
+                    </ul>
+                </div>
+
+                <h3>Next Steps</h3>
+                <p>
+                    <strong>Practice:</strong> Apply these concepts to real-world projects. Kaggle competitions and 
+                    personal projects provide excellent hands-on experience.
+                </p>
+                <p>
+                    <strong>Stay Updated:</strong> Machine learning evolves rapidly. Follow research papers, attend 
+                    conferences, and join ML communities.
+                </p>
+                <p>
+                    <strong>Specialize:</strong> Choose areas that interest you most—computer vision, NLP, 
+                    reinforcement learning, or MLOps—and dive deeper.
+                </p>
+                <p>
+                    <strong>Build Portfolio:</strong> Create projects showcasing your skills. Document your work 
+                    and share on GitHub and LinkedIn.
+                </p>
+
+                <div class="key-takeaway">
+                    <h4>Final Thoughts</h4>
+                    <p>
+                        Machine learning is a journey of continuous learning. The concepts in this compendium 
+                        provide your foundation, but real mastery comes from practice, experimentation, and 
+                        staying curious. Keep exploring, keep building, and most importantly, enjoy the process 
+                        of bringing AI to life!
+                    </p>
+                </div>
+
+                <h3>Resources for Further Learning</h3>
+                <ul>
+                    <li><strong>Original Book:</strong> "Hands-On Machine Learning" by Aurélien Géron (O'Reilly)</li>
+                    <li><strong>Online Courses:</strong> Coursera, fast.ai, deeplearning.ai</li>
+                    <li><strong>Research Papers:</strong> arXiv.org, Papers with Code</li>
+                    <li><strong>Communities:</strong> Reddit r/MachineLearning, Kaggle forums</li>
+                    <li><strong>Documentation:</strong> TensorFlow, PyTorch, Scikit-Learn official docs</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="book-footer page-break">
+            <h3 style="color: #667eea; margin-bottom: 20px;">Machine Learning Visual Compendium</h3>
+            <p>Copyright © 2025 Abhishek Kumar. All rights reserved.</p>
+            <p style="margin-top: 15px;">
+                Inspired by "Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow" by Aurélien Géron
+            </p>
+            <p style="margin-top: 15px; font-size: 0.9em;">
+                All visualizations, diagrams, and custom content created by Abhishek Kumar
+            </p>
+            <p style="margin-top: 30px; font-style: italic;">
+                For educational purposes. Keep learning, keep building! 🚀
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Add print-friendly formatting
+        window.addEventListener('beforeprint', function() {
+            document.title = 'Machine Learning Visual Compendium - Complete Book';
+        });
+
+        // Navigation between chapters (for web version)
+        function navigateToChapter(chapterNum) {
+            window.location.href = `chapter${chapterNum}_*.html`;
+        }
+    </script>
+</body>
+</html>

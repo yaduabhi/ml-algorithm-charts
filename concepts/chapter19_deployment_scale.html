@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Chapter 19: Training and Deploying at Scale</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; background: white; border-radius: 20px; padding: 40px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        h1 { color: #6a11cb; text-align: center; margin-bottom: 10px; font-size: 2.5em; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 40px; font-size: 1.2em; }
+        .section { margin-bottom: 50px; padding: 30px; background: linear-gradient(to right, #f0f4ff, #fff); border-radius: 15px; border-left: 5px solid #6a11cb; box-shadow: 0 4px 6px rgba(0,0,0,0.07); }
+        h2 { color: #2575fc; margin-bottom: 20px; font-size: 1.8em; }
+        h2::before { content: "🚀"; margin-right: 10px; }
+        canvas { background: white; border-radius: 8px; }
+        .description { background: #e6f0ff; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 4px solid #6a11cb; color: #333; line-height: 1.6; }
+        .key-insight { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); padding: 20px; border-radius: 10px; margin: 20px 0; border-left: 5px solid #ff6b6b; font-weight: 500; }
+        .key-insight::before { content: "💡 "; font-size: 1.5em; }
+        .chart-container { position: relative; height: 400px; margin: 20px 0; background: white; padding: 20px; border-radius: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Chapter 19: Training and Deploying at Scale</h1>
+        <div class="subtitle">Production ML Systems and Optimization</div>
+        
+        <div class="section">
+            <h2>TensorFlow Serving Workflow</h2>
+            <div class="description">
+                TF Serving is production-ready serving system for ML models. Clients send requests via REST or gRPC, server loads versioned models, executes inference, returns predictions. Handles model versioning and batching automatically.
+            </div>
+            <canvas id="servingCanvas" width="1200" height="450"></canvas>
+            <div class="key-insight">
+                Benefits: Auto-batching for throughput, model versioning, health checks, monitoring. Supports A/B testing with multiple model versions.
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Model Optimization Pipeline</h2>
+            <div class="description">
+                Optimize models for deployment: Quantization (reduce precision INT8), Pruning (remove weights), TFLite conversion (mobile), ONNX (cross-platform). Reduces size 4-10x, faster inference.
+            </div>
+            <canvas id="optimizationCanvas" width="1200" height="500"></canvas>
+            <div class="key-insight">
+                Trade-off: Size/speed vs accuracy. Post-training quantization: easy, 1-2% accuracy loss. Quantization-aware training: better accuracy.
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Distributed Training Architecture</h2>
+            <div class="description">
+                Distributed training parallelizes across multiple GPUs/TPUs. Data parallelism: Each worker processes different batch, gradients synchronized. Model parallelism: Split large model across devices.
+            </div>
+            <canvas id="distributedCanvas" width="1200" height="450"></canvas>
+            <div class="key-insight">
+                Strategies: Mirrored (sync all-reduce), Parameter Server (async), TPU (specialized hardware). Linear speedup with N devices (ideal).
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Edge Deployment</h2>
+            <div class="description">
+                Deploy models on edge devices (phones, IoT, browsers) for low latency and privacy. Requires aggressive optimization due to memory/compute constraints. TFLite for mobile, TensorFlow.js for web.
+            </div>
+            <canvas id="edgeCanvas" width="1200" height="400"></canvas>
+            <div class="key-insight">
+                Challenges: Limited resources, battery life, heterogeneous hardware. Solutions: MobileNets, EfficientNets (optimized architectures).
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Model Performance Scaling</h2>
+            <div class="description">
+                Training time decreases with more resources, but speedup is sublinear due to communication overhead. Larger batch sizes improve throughput but may hurt convergence.
+            </div>
+            <div class="chart-container">
+                <canvas id="scalingChart"></canvas>
+            </div>
+            <div class="key-insight">
+                Scaling law: Speedup = N / (1 + α(N-1)) where α is communication overhead. Aim for 70-90% efficiency.
+            </div>
+
+            <!-- Key Takeaways -->
+            <div class="section">
+                <h2>💡 Key Takeaways</h2>
+                <div class="description">
+                    <h3>Essential Concepts from Chapter 19:</h3>
+                    <ul style="line-height: 2; color: #333;">
+                        <li><strong>TensorFlow Serving:</strong> Production serving system with REST/gRPC APIs; handles model versioning</li>
+                        <li><strong>Model Versioning:</strong> Deploy multiple model versions; A/B testing and rollback support</li>
+                        <li><strong>Batching:</strong> Automatic request batching improves throughput by processing multiple inputs together</li>
+                        <li><strong>Quantization:</strong> Reduce precision (FP32→INT8) for 4x smaller models, faster inference</li>
+                        <li><strong>TFLite:</strong> Optimized for mobile/embedded devices; quantization and operator fusion</li>
+                        <li><strong>TensorFlow.js:</strong> Run models in browsers; enables client-side ML applications</li>
+                        <li><strong>Model Optimization:</strong> Pruning (remove weights), quantization, knowledge distillation</li>
+                        <li><strong>Data Parallelism:</strong> Replicate model across GPUs; process different batches in parallel</li>
+                        <li><strong>Model Parallelism:</strong> Split large model across devices (for models too big for one GPU)</li>
+                        <li><strong>Distribution Strategies:</strong> MirroredStrategy (single machine), MultiWorkerMirroredStrategy (cluster)</li>
+                        <li><strong>AllReduce:</strong> Efficient gradient synchronization across workers</li>
+                        <li><strong>TPUs:</strong> Tensor Processing Units; specialized hardware for 10-100x faster training</li>
+                        <li><strong>Edge Deployment:</strong> Run inference on devices (phones, IoT); low latency, privacy benefits</li>
+                        <li><strong>Cloud AI Platform:</strong> Managed service for training and deploying models at scale</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // TF Serving
+            const servingCanvas = document.getElementById('servingCanvas');
+            if (servingCanvas) {
+                const ctx = servingCanvas.getContext('2d');
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('TensorFlow Serving: Production Inference', 600, 30);
+                
+                // Clients
+                const clients = [
+                    {x: 150, y: 150, label: 'Web App', color: '#3498db'},
+                    {x: 150, y: 225, label: 'Mobile', color: '#2ecc71'},
+                    {x: 150, y: 300, label: 'IoT', color: '#f39c12'}
+                ];
+                
+                clients.forEach(client => {
+                    ctx.fillStyle = client.color;
+                    ctx.fillRect(client.x - 60, client.y - 25, 120, 50);
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(client.x - 60, client.y - 25, 120, 50);
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 14px Arial';
+                    ctx.fillText(client.label, client.x, client.y + 5);
+                });
+                
+                // Arrows to server
+                clients.forEach(client => {
+                    ctx.strokeStyle = '#666';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(client.x + 60, client.y);
+                    ctx.lineTo(350, 225);
+                    ctx.stroke();
+                });
+                
+                ctx.fillStyle = '#666';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('REST/gRPC', 250, 180);
+                
+                // TF Serving
+                ctx.fillStyle = '#9b59b6';
+                ctx.fillRect(350, 150, 250, 150);
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(350, 150, 250, 150);
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 18px Arial';
+                ctx.fillText('TF Serving', 475, 185);
+                
+                ctx.font = '12px Arial';
+                ctx.fillText('• Load models', 475, 210);
+                ctx.fillText('• Batch requests', 475, 228);
+                ctx.fillText('• Version management', 475, 246);
+                ctx.fillText('• Health checks', 475, 264);
+                ctx.fillText('• Metrics', 475, 282);
+                
+                // Model versions
+                const models = [
+                    {x: 750, y: 160, v: 'v1', color: '#e74c3c'},
+                    {x: 850, y: 160, v: 'v2', color: '#2ecc71'},
+                    {x: 950, y: 160, v: 'v3', color: '#3498db'}
+                ];
+                
+                models.forEach(model => {
+                    ctx.fillStyle = model.color;
+                    ctx.fillRect(model.x - 40, model.y, 80, 120);
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(model.x - 40, model.y, 80, 120);
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 14px Arial';
+                    ctx.fillText('Model', model.x, model.y + 50);
+                    ctx.fillText(model.v, model.x, model.y + 70);
+                });
+                
+                // Arrows to models
+                ctx.strokeStyle = '#666';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(600, 225);
+                ctx.lineTo(680, 225);
+                ctx.stroke();
+                
+                ctx.fillStyle = '#333';
+                ctx.font = '12px Arial';
+                ctx.fillText('Load', 640, 215);
+                
+                // Response
+                ctx.strokeStyle = '#2ecc71';
+                ctx.lineWidth = 4;
+                ctx.setLineDash([10, 5]);
+                ctx.beginPath();
+                ctx.moveTo(350, 320);
+                ctx.lineTo(150, 320);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                ctx.fillStyle = '#2ecc71';
+                ctx.font = 'bold 14px Arial';
+                ctx.fillText('Predictions', 250, 340);
+            }
+            
+            // Optimization Pipeline
+            const optCanvas = document.getElementById('optimizationCanvas');
+            if (optCanvas) {
+                const ctx = optCanvas.getContext('2d');
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Model Optimization Pipeline', 600, 30);
+                
+                const steps = [
+                    {x: 150, y: 150, label: 'Full Model\nFP32\n100MB', size: 100, color: '#e74c3c'},
+                    {x: 350, y: 150, label: 'Quantized\nINT8\n25MB', size: 80, color: '#f39c12'},
+                    {x: 550, y: 150, label: 'Pruned\n15MB', size: 65, color: '#3498db'},
+                    {x: 750, y: 150, label: 'TFLite\n10MB', size: 50, color: '#2ecc71'},
+                    {x: 950, y: 150, label: 'Deployed\nMobile', size: 40, color: '#9b59b6'}
+                ];
+                
+                steps.forEach((step, i) => {
+                    const h = step.size * 2;
+                    ctx.fillStyle = step.color;
+                    ctx.fillRect(step.x - 50, step.y + (200 - h) / 2, 100, h);
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(step.x - 50, step.y + (200 - h) / 2, 100, h);
+                    
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 12px Arial';
+                    const lines = step.label.split('\n');
+                    lines.forEach((line, j) => {
+                        ctx.fillText(line, step.x, step.y + 100 + j * 16 - lines.length * 8);
+                    });
+                    
+                    // Arrow
+                    if (i < steps.length - 1) {
+                        ctx.strokeStyle = '#666';
+                        ctx.lineWidth = 4;
+                        ctx.beginPath();
+                        ctx.moveTo(step.x + 50, step.y + 100);
+                        ctx.lineTo(steps[i + 1].x - 50, step.y + 100);
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.moveTo(steps[i + 1].x - 50, step.y + 100);
+                        ctx.lineTo(steps[i + 1].x - 62, step.y + 95);
+                        ctx.lineTo(steps[i + 1].x - 62, step.y + 105);
+                        ctx.closePath();
+                        ctx.fillStyle = '#666';
+                        ctx.fill();
+                    }
+                });
+                
+                // Accuracy line
+                const accuracies = [99.2, 98.8, 98.5, 98.3, 98.1];
+                ctx.strokeStyle = '#e74c3c';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                steps.forEach((step, i) => {
+                    const y = 400 - accuracies[i] * 2;
+                    if (i === 0) ctx.moveTo(step.x, y);
+                    else ctx.lineTo(step.x, y);
+                    
+                    ctx.fillStyle = '#e74c3c';
+                    ctx.beginPath();
+                    ctx.arc(step.x, y, 5, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.closePath();
+                    
+                    ctx.fillStyle = '#333';
+                    ctx.font = '11px Arial';
+                    ctx.fillText(accuracies[i] + '%', step.x, y - 10);
+                    
+                    ctx.beginPath();
+                    ctx.strokeStyle = '#e74c3c';
+                    if (i > 0) ctx.lineTo(step.x, y);
+                });
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                ctx.fillStyle = '#e74c3c';
+                ctx.font = '12px Arial';
+                ctx.fillText('Accuracy →', 1050, 210);
+            }
+            
+            // Distributed Training
+            const distCanvas = document.getElementById('distributedCanvas');
+            if (distCanvas) {
+                const ctx = distCanvas.getContext('2d');
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Distributed Training: Data Parallelism', 600, 30);
+                
+                // Workers
+                const workers = [
+                    {x: 200, y: 150, label: 'Worker 0\nGPU', color: '#3498db'},
+                    {x: 450, y: 150, label: 'Worker 1\nGPU', color: '#2ecc71'},
+                    {x: 700, y: 150, label: 'Worker 2\nGPU', color: '#f39c12'},
+                    {x: 950, y: 150, label: 'Worker 3\nGPU', color: '#9b59b6'}
+                ];
+                
+                workers.forEach(worker => {
+                    ctx.fillStyle = worker.color;
+                    ctx.fillRect(worker.x - 80, worker.y, 160, 100);
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(worker.x - 80, worker.y, 160, 100);
+                    
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 14px Arial';
+                    const lines = worker.label.split('\n');
+                    lines.forEach((line, i) => {
+                        ctx.fillText(line, worker.x, worker.y + 45 + i * 18);
+                    });
+                    
+                    // Data batch
+                    ctx.fillStyle = '#333';
+                    ctx.font = '11px Arial';
+                    ctx.fillText('Batch ' + (workers.indexOf(worker) + 1), worker.x, worker.y + 85);
+                });
+                
+                // AllReduce
+                ctx.fillStyle = '#e74c3c';
+                ctx.fillRect(400, 300, 400, 80);
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(400, 300, 400, 80);
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 18px Arial';
+                ctx.fillText('AllReduce', 600, 330);
+                ctx.font = '12px Arial';
+                ctx.fillText('Synchronize Gradients', 600, 355);
+                
+                // Arrows down
+                workers.forEach(worker => {
+                    ctx.strokeStyle = '#666';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(worker.x, worker.y + 100);
+                    ctx.lineTo(worker.x, 300);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(worker.x, 300);
+                    ctx.lineTo(worker.x - 6, 288);
+                    ctx.lineTo(worker.x + 6, 288);
+                    ctx.closePath();
+                    ctx.fillStyle = '#666';
+                    ctx.fill();
+                });
+                
+                // Arrows up
+                workers.forEach(worker => {
+                    ctx.strokeStyle = '#2ecc71';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(worker.x + 20, 380);
+                    ctx.lineTo(worker.x + 20, worker.y + 100);
+                    ctx.stroke();
+                });
+                
+                ctx.fillStyle = '#2ecc71';
+                ctx.font = '12px Arial';
+                ctx.fillText('Updated Weights', 1000, 280);
+            }
+            
+            // Edge Deployment
+            const edgeCanvas = document.getElementById('edgeCanvas');
+            if (edgeCanvas) {
+                const ctx = edgeCanvas.getContext('2d');
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Edge Deployment: Devices and Constraints', 600, 30);
+                
+                const devices = [
+                    {x: 250, y: 150, label: 'Smartphone', specs: 'RAM: 4GB\nCPU/GPU\nBattery', color: '#3498db', icon: '📱'},
+                    {x: 600, y: 150, label: 'IoT Device', specs: 'RAM: 512MB\nTiny CPU\nPower limit', color: '#e74c3c', icon: '📡'},
+                    {x: 950, y: 150, label: 'Browser', specs: 'JavaScript\nWASM\nNetwork', color: '#2ecc71', icon: '🌐'}
+                ];
+                
+                devices.forEach(device => {
+                    ctx.fillStyle = device.color;
+                    ctx.fillRect(device.x - 120, device.y, 240, 180);
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(device.x - 120, device.y, 240, 180);
+                    
+                    ctx.font = '48px Arial';
+                    ctx.fillText(device.icon, device.x, device.y + 65);
+                    
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 16px Arial';
+                    ctx.fillText(device.label, device.x, device.y + 110);
+                    
+                    ctx.font = '12px Arial';
+                    const lines = device.specs.split('\n');
+                    lines.forEach((line, i) => {
+                        ctx.fillText(line, device.x, device.y + 135 + i * 16);
+                    });
+                });
+                
+                // Cloud annotation
+                ctx.fillStyle = '#666';
+                ctx.font = '14px Arial';
+                ctx.fillText('Low latency, Privacy, Offline capability', 600, 360);
+            }
+            
+            // Scaling Chart
+            const scalingCtx = document.getElementById('scalingChart');
+            if (scalingCtx) {
+                const devices = [1, 2, 4, 8, 16, 32, 64];
+                const ideal = devices.map(d => d);
+                const actual = devices.map(d => d * (1 / (1 + 0.1 * (d - 1))));
+                
+                new Chart(scalingCtx, {
+                    type: 'line',
+                    data: {
+                        labels: devices,
+                        datasets: [{
+                            label: 'Ideal (Linear) Speedup',
+                            data: ideal,
+                            borderColor: '#2ecc71',
+                            backgroundColor: 'transparent',
+                            borderWidth: 3,
+                            borderDash: [10, 5],
+                            pointRadius: 5
+                        }, {
+                            label: 'Actual Speedup (with overhead)',
+                            data: actual,
+                            borderColor: '#e74c3c',
+                            backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                            fill: true,
+                            borderWidth: 3,
+                            pointRadius: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Training Speedup vs Number of Devices',
+                                font: { size: 18 }
+                            },
+                            legend: {
+                                display: true,
+                                position: 'top'
+                            }
+                        },
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Number of GPUs/TPUs'
+                                }
+                            },
+                            y: {
+                                title: {
+                                    display: true,
+                                    text: 'Speedup Factor'
+                                },
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

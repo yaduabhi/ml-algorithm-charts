@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 15: Processing Sequences Using RNNs and CNNs</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; background: white; border-radius: 20px; padding: 40px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        h1 { color: #a8edea; text-align: center; margin-bottom: 10px; font-size: 2.5em; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 40px; font-size: 1.2em; }
+        .section { margin-bottom: 50px; padding: 30px; background: linear-gradient(to right, #f0f9ff, #fff); border-radius: 15px; border-left: 5px solid #a8edea; box-shadow: 0 4px 6px rgba(0,0,0,0.07); }
+        h2 { color: #fed6e3; margin-bottom: 20px; font-size: 1.8em; }
+        h2::before { content: "🔄"; margin-right: 10px; }
+        canvas { background: white; border-radius: 8px; }
+        .description { background: #e6f7ff; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 4px solid #a8edea; color: #333; line-height: 1.6; }
+        .key-insight { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); padding: 20px; border-radius: 10px; margin: 20px 0; border-left: 5px solid #ff6b6b; font-weight: 500; }
+        .key-insight::before { content: "💡 "; font-size: 1.5em; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Chapter 15: Processing Sequences Using RNNs</h1>
+        <div class="subtitle">Recurrent Neural Networks for Time Series and Sequences</div>
+        
+        <div class="section">
+            <h2>Recurrent Layer Architecture</h2>
+            <div class="description">
+                RNNs process sequences by maintaining hidden state that carries information across time steps. Each cell receives current input and previous hidden state, producing output and new state.
+            </div>
+            <canvas id="rnnCanvas" width="1200" height="450"></canvas>
+            <div class="key-insight">
+                Key idea: Same weights shared across time. Hidden state h(t) = tanh(W_x × x(t) + W_h × h(t-1) + b)
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Unrolled RNN Through Time</h2>
+            <div class="description">
+                Unrolling shows RNN as sequence of cells across time steps. Each cell processes one input and passes state forward. Backpropagation Through Time (BPTT) trains by unrolling.
+            </div>
+            <canvas id="unrolledCanvas" width="1200" height="400"></canvas>
+            <div class="key-insight">
+                Problem: Vanishing gradients in long sequences. Solution: LSTM and GRU architectures with gating mechanisms.
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>LSTM Cell Architecture</h2>
+            <div class="description">
+                Long Short-Term Memory cells use gates (forget, input, output) to control information flow. Cell state acts as long-term memory, hidden state as working memory.
+            </div>
+            <canvas id="lstmCanvas" width="1200" height="500"></canvas>
+            <div class="key-insight">
+                Gates use sigmoid (0-1) to control flow. Forget gate: what to remove. Input gate: what to add. Output gate: what to output.
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>GRU vs LSTM</h2>
+            <div class="description">
+                GRU (Gated Recurrent Unit) simplifies LSTM with only two gates (reset, update) instead of three. Fewer parameters, faster training, similar performance.
+            </div>
+            <canvas id="gruCanvas" width="1200" height="400"></canvas>
+            <div class="key-insight">
+                GRU: Simpler, faster. LSTM: More expressive, better for complex tasks. Both solve vanishing gradients.
+            </div>
+
+            <!-- Key Takeaways -->
+            <div class="section">
+                <h2>💡 Key Takeaways</h2>
+                <div class="description">
+                    <h3>Essential Concepts from Chapter 15:</h3>
+                    <ul style="line-height: 2; color: #333;">
+                        <li><strong>Recurrent Neurons:</strong> Receive input and their own previous output; maintain memory/state</li>
+                        <li><strong>BPTT:</strong> Backpropagation Through Time unrolls RNN across time steps for training</li>
+                        <li><strong>Vanishing Gradients:</strong> Simple RNNs struggle with long sequences (>10 steps)</li>
+                        <li><strong>LSTM:</strong> Long Short-Term Memory with gates (forget, input, output) preserves long-term dependencies</li>
+                        <li><strong>GRU:</strong> Gated Recurrent Unit; simpler than LSTM with fewer parameters, often similar performance</li>
+                        <li><strong>Cell State:</strong> LSTM's "conveyor belt" carrying information across many time steps</li>
+                        <li><strong>Gates:</strong> Sigmoid layers controlling information flow (0=block, 1=pass)</li>
+                        <li><strong>Bidirectional RNNs:</strong> Process sequences forward and backward for context-aware predictions</li>
+                        <li><strong>1D CNNs:</strong> Alternative to RNNs for sequences; faster, parallelizable, good for local patterns</li>
+                        <li><strong>WaveNet:</strong> Dilated causal convolutions capture long-range dependencies efficiently</li>
+                        <li><strong>Stateful RNNs:</strong> Preserve hidden state across batches for learning very long patterns</li>
+                        <li><strong>Sequence-to-Sequence:</strong> Variable-length input to variable-length output (translation)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // RNN Canvas
+            const rnnCanvas = document.getElementById('rnnCanvas');
+            if (rnnCanvas) {
+                const ctx = rnnCanvas.getContext('2d');
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Simple RNN Cell', 600, 30);
+                
+                // RNN cell
+                ctx.fillStyle = '#a8edea';
+                ctx.fillRect(450, 150, 300, 150);
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(450, 150, 300, 150);
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 24px Arial';
+                ctx.fillText('RNN Cell', 600, 235);
+                
+                // Input
+                ctx.fillStyle = '#3498db';
+                ctx.beginPath();
+                ctx.arc(600, 80, 30, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 16px Arial';
+                ctx.fillText('x(t)', 600, 88);
+                
+                // Arrow from input
+                ctx.strokeStyle = '#666';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(600, 110);
+                ctx.lineTo(600, 150);
+                ctx.stroke();
+                
+                // Previous hidden state
+                ctx.fillStyle = '#e74c3c';
+                ctx.beginPath();
+                ctx.arc(350, 225, 30, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = 'white';
+                ctx.fillText('h(t-1)', 350, 233);
+                
+                // Arrow from prev state
+                ctx.strokeStyle = '#666';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(380, 225);
+                ctx.lineTo(450, 225);
+                ctx.stroke();
+                
+                // Next hidden state
+                ctx.fillStyle = '#2ecc71';
+                ctx.beginPath();
+                ctx.arc(850, 225, 30, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = 'white';
+                ctx.fillText('h(t)', 850, 233);
+                
+                // Arrow to next state
+                ctx.strokeStyle = '#666';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(750, 225);
+                ctx.lineTo(820, 225);
+                ctx.stroke();
+                
+                // Output
+                ctx.fillStyle = '#9b59b6';
+                ctx.beginPath();
+                ctx.arc(600, 370, 30, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = 'white';
+                ctx.fillText('y(t)', 600, 378);
+                
+                // Arrow to output
+                ctx.strokeStyle = '#666';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(600, 300);
+                ctx.lineTo(600, 340);
+                ctx.stroke();
+            }
+            
+            // Unrolled RNN
+            const unrolledCanvas = document.getElementById('unrolledCanvas');
+            if (unrolledCanvas) {
+                const ctx = unrolledCanvas.getContext('2d');
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('RNN Unrolled Through Time', 600, 30);
+                
+                const positions = [200, 400, 600, 800, 1000];
+                const colors = ['#3498db', '#2ecc71', '#f39c12', '#e74c3c', '#9b59b6'];
+                
+                positions.forEach((x, i) => {
+                    // Cell
+                    ctx.fillStyle = colors[i];
+                    ctx.fillRect(x - 60, 150, 120, 100);
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(x - 60, 150, 120, 100);
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 16px Arial';
+                    ctx.fillText('RNN', x, 205);
+                    
+                    // Input
+                    ctx.fillStyle = '#666';
+                    ctx.beginPath();
+                    ctx.arc(x, 100, 20, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.fillStyle = 'white';
+                    ctx.font = '12px Arial';
+                    ctx.fillText('x' + i, x, 105);
+                    
+                    // Arrow from input
+                    ctx.strokeStyle = '#666';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(x, 120);
+                    ctx.lineTo(x, 150);
+                    ctx.stroke();
+                    
+                    // Output
+                    ctx.fillStyle = '#333';
+                    ctx.beginPath();
+                    ctx.arc(x, 300, 20, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.fillStyle = 'white';
+                    ctx.fillText('y' + i, x, 305);
+                    
+                    // Arrow to output
+                    ctx.strokeStyle = '#666';
+                    ctx.beginPath();
+                    ctx.moveTo(x, 250);
+                    ctx.lineTo(x, 280);
+                    ctx.stroke();
+                    
+                    // Connection to next cell
+                    if (i < positions.length - 1) {
+                        ctx.strokeStyle = '#e74c3c';
+                        ctx.lineWidth = 4;
+                        ctx.beginPath();
+                        ctx.moveTo(x + 60, 200);
+                        ctx.lineTo(positions[i + 1] - 60, 200);
+                        ctx.stroke();
+                        
+                        // Arrow
+                        ctx.beginPath();
+                        ctx.moveTo(positions[i + 1] - 60, 200);
+                        ctx.lineTo(positions[i + 1] - 72, 195);
+                        ctx.lineTo(positions[i + 1] - 72, 205);
+                        ctx.closePath();
+                        ctx.fillStyle = '#e74c3c';
+                        ctx.fill();
+                    }
+                });
+                
+                ctx.fillStyle = '#e74c3c';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Hidden State Flow →', 600, 180);
+            }
+            
+            // LSTM Canvas
+            const lstmCanvas = document.getElementById('lstmCanvas');
+            if (lstmCanvas) {
+                const ctx = lstmCanvas.getContext('2d');
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('LSTM Cell: Gates Control Information Flow', 600, 30);
+                
+                // Main cell
+                ctx.fillStyle = '#fed6e3';
+                ctx.fillRect(400, 150, 400, 250);
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(400, 150, 400, 250);
+                
+                // Cell state (top)
+                ctx.strokeStyle = '#e74c3c';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.moveTo(350, 180);
+                ctx.lineTo(850, 180);
+                ctx.stroke();
+                ctx.fillStyle = '#e74c3c';
+                ctx.font = 'bold 14px Arial';
+                ctx.fillText('Cell State C(t-1) → C(t)', 600, 165);
+                
+                // Gates
+                const gates = [
+                    {x: 480, y: 250, label: 'Forget\nGate', color: '#f39c12'},
+                    {x: 600, y: 250, label: 'Input\nGate', color: '#3498db'},
+                    {x: 720, y: 250, label: 'Output\nGate', color: '#2ecc71'}
+                ];
+                
+                gates.forEach(gate => {
+                    ctx.fillStyle = gate.color;
+                    ctx.fillRect(gate.x - 40, gate.y - 30, 80, 60);
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(gate.x - 40, gate.y - 30, 80, 60);
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 12px Arial';
+                    const lines = gate.label.split('\n');
+                    lines.forEach((line, i) => {
+                        ctx.fillText(line, gate.x, gate.y - 10 + i * 15);
+                    });
+                    ctx.font = '16px Arial';
+                    ctx.fillText('σ', gate.x, gate.y + 18);
+                });
+                
+                // tanh
+                ctx.fillStyle = '#9b59b6';
+                ctx.fillRect(560, 320, 80, 50);
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(560, 320, 80, 50);
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 16px Arial';
+                ctx.fillText('tanh', 600, 350);
+                
+                // Input/Output
+                ctx.fillStyle = '#666';
+                ctx.font = '14px Arial';
+                ctx.fillText('x(t), h(t-1)', 350, 360);
+                ctx.fillText('h(t)', 850, 360);
+                
+                // Legend
+                ctx.fillStyle = '#333';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'left';
+                ctx.fillText('σ = Sigmoid (0-1)', 420, 450);
+                ctx.fillText('× = Element-wise multiply', 420, 470);
+                ctx.fillText('+ = Element-wise add', 420, 490);
+            }
+            
+            // GRU Canvas
+            const gruCanvas = document.getElementById('gruCanvas');
+            if (gruCanvas) {
+                const ctx = gruCanvas.getContext('2d');
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('GRU vs LSTM Comparison', 600, 30);
+                
+                // GRU
+                ctx.fillStyle = '#3498db';
+                ctx.fillRect(150, 100, 400, 220);
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(150, 100, 400, 220);
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 18px Arial';
+                ctx.fillText('GRU (Simpler)', 350, 130);
+                
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#333';
+                ctx.fillText('• 2 gates: Reset, Update', 170, 170);
+                ctx.fillText('• Fewer parameters', 170, 195);
+                ctx.fillText('• Faster training', 170, 220);
+                ctx.fillText('• Good for shorter sequences', 170, 245);
+                ctx.fillText('• Merged cell & hidden state', 170, 270);
+                ctx.fillText('• ~10% faster than LSTM', 170, 295);
+                
+                // LSTM
+                ctx.fillStyle = '#e74c3c';
+                ctx.fillRect(650, 100, 400, 220);
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(650, 100, 400, 220);
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 18px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('LSTM (Powerful)', 850, 130);
+                
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#333';
+                ctx.fillText('• 3 gates: Forget, Input, Output', 670, 170);
+                ctx.fillText('• More parameters', 670, 195);
+                ctx.fillText('• More expressive', 670, 220);
+                ctx.fillText('• Better for long sequences', 670, 245);
+                ctx.fillText('• Separate cell & hidden state', 670, 270);
+                ctx.fillText('• Industry standard', 670, 295);
+            }
+        });
+    </script>
+</body>
+</html>

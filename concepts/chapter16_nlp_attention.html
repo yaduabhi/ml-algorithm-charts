@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Chapter 16: NLP with RNNs and Attention</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%); padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; background: white; border-radius: 20px; padding: 40px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        h1 { color: #fbc2eb; text-align: center; margin-bottom: 10px; font-size: 2.5em; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 40px; font-size: 1.2em; }
+        .section { margin-bottom: 50px; padding: 30px; background: linear-gradient(to right, #f5f7fa, #fff); border-radius: 15px; border-left: 5px solid #fbc2eb; box-shadow: 0 4px 6px rgba(0,0,0,0.07); }
+        h2 { color: #a6c1ee; margin-bottom: 20px; font-size: 1.8em; }
+        h2::before { content: "💬"; margin-right: 10px; }
+        canvas { background: white; border-radius: 8px; }
+        .description { background: #f0f4ff; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 4px solid #fbc2eb; color: #333; line-height: 1.6; }
+        .key-insight { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); padding: 20px; border-radius: 10px; margin: 20px 0; border-left: 5px solid #ff6b6b; font-weight: 500; }
+        .key-insight::before { content: "💡 "; font-size: 1.5em; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Chapter 16: NLP with RNNs and Attention</h1>
+        <div class="subtitle">Sequence-to-Sequence Models and Transformers</div>
+        
+        <div class="section">
+            <h2>Encoder-Decoder Architecture</h2>
+            <div class="description">
+                Seq2Seq models use two RNNs: encoder compresses input sequence into context vector, decoder generates output sequence. Used for translation, summarization, chatbots.
+            </div>
+            <canvas id="encoderDecoderCanvas" width="1200" height="450"></canvas>
+            <div class="key-insight">
+                Problem: Fixed context vector bottleneck. Solution: Attention mechanism allows decoder to focus on relevant encoder states.
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Attention Heatmap</h2>
+            <div class="description">
+                Attention weights show alignment between input and output words during translation. Each output word "attends" to relevant input words with learned weights.
+            </div>
+            <canvas id="attentionCanvas" width="1200" height="450"></canvas>
+            <div class="key-insight">
+                Attention score: similarity between decoder state and encoder state. Softmax normalizes to weights summing to 1.
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Transformer Architecture</h2>
+            <div class="description">
+                Transformers replace RNNs with self-attention, processing entire sequence in parallel. Multi-head attention learns different relationships. Foundation of BERT, GPT.
+            </div>
+            <canvas id="transformerCanvas" width="1200" height="500"></canvas>
+            <div class="key-insight">
+                Key innovation: Self-attention allows each position to attend to all positions. Positional encoding adds sequence order information.
+            </div>
+
+            <!-- Key Takeaways -->
+            <div class="section">
+                <h2>💡 Key Takeaways</h2>
+                <div class="description">
+                    <h3>Essential Concepts from Chapter 16:</h3>
+                    <ul style="line-height: 2; color: #333;">
+                        <li><strong>Encoder-Decoder:</strong> Encoder compresses input, decoder generates output; used for translation</li>
+                        <li><strong>Context Vector Bottleneck:</strong> Fixed-size vector limits information flow; attention solves this</li>
+                        <li><strong>Attention Mechanism:</strong> Decoder focuses on relevant input positions at each step</li>
+                        <li><strong>Attention Weights:</strong> Learned importance scores for each input position</li>
+                        <li><strong>Self-Attention:</strong> Relate different positions within same sequence</li>
+                        <li><strong>Multi-Head Attention:</strong> Multiple attention mechanisms in parallel learn different relationships</li>
+                        <li><strong>Transformer:</strong> Architecture based entirely on attention; eliminates recurrence</li>
+                        <li><strong>Positional Encoding:</strong> Sine/cosine waves add sequence order information (no recurrence)</li>
+                        <li><strong>Query, Key, Value:</strong> Attention computed as similarity between queries and keys, weighted sum of values</li>
+                        <li><strong>Scaled Dot-Product:</strong> Attention scores = softmax(QK^T / √d_k); scale prevents vanishing gradients</li>
+                        <li><strong>BERT:</strong> Bidirectional transformer pretrained on massive text; fine-tune for specific tasks</li>
+                        <li><strong>GPT:</strong> Autoregressive transformer; generates text left-to-right</li>
+                        <li><strong>Transfer Learning:</strong> Pretrained language models achieve state-of-the-art on NLP tasks</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Encoder-Decoder
+            const encDecCanvas = document.getElementById('encoderDecoderCanvas');
+            if (encDecCanvas) {
+                const ctx = encDecCanvas.getContext('2d');
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Encoder-Decoder for Translation', 600, 30);
+                
+                // Encoder
+                const encX = [150, 250, 350];
+                ctx.fillStyle = '#666';
+                ctx.font = '16px Arial';
+                ctx.textAlign = 'left';
+                ctx.fillText('Encoder (Input: "I love cats")', 100, 80);
+                
+                encX.forEach((x, i) => {
+                    const words = ['I', 'love', 'cats'];
+                    ctx.fillStyle = '#3498db';
+                    ctx.fillRect(x - 40, 150, 80, 60);
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(x - 40, 150, 80, 60);
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 14px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('LSTM', x, 185);
+                    
+                    // Input word
+                    ctx.fillStyle = '#333';
+                    ctx.font = '14px Arial';
+                    ctx.fillText('"' + words[i] + '"', x, 240);
+                    
+                    if (i < encX.length - 1) {
+                        ctx.strokeStyle = '#666';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.moveTo(x + 40, 180);
+                        ctx.lineTo(encX[i + 1] - 40, 180);
+                        ctx.stroke();
+                    }
+                });
+                
+                // Context vector
+                ctx.fillStyle = '#e74c3c';
+                ctx.beginPath();
+                ctx.ellipse(550, 180, 60, 40, 0, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 14px Arial';
+                ctx.fillText('Context', 550, 180);
+                ctx.fillText('Vector', 550, 195);
+                
+                // Arrow from encoder
+                ctx.strokeStyle = '#666';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(390, 180);
+                ctx.lineTo(490, 180);
+                ctx.stroke();
+                
+                // Decoder
+                const decX = [700, 850, 1000];
+                ctx.fillStyle = '#666';
+                ctx.font = '16px Arial';
+                ctx.textAlign = 'left';
+                ctx.fillText('Decoder (Output: "J\'aime les chats")', 650, 80);
+                
+                // Arrow to decoder
+                ctx.strokeStyle = '#666';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(610, 180);
+                ctx.lineTo(660, 180);
+                ctx.stroke();
+                
+                decX.forEach((x, i) => {
+                    const words = ['J\'aime', 'les', 'chats'];
+                    ctx.fillStyle = '#2ecc71';
+                    ctx.fillRect(x - 50, 150, 100, 60);
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(x - 50, 150, 100, 60);
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 14px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('LSTM', x, 185);
+                    
+                    // Output word
+                    ctx.fillStyle = '#333';
+                    ctx.font = '14px Arial';
+                    ctx.fillText('"' + words[i] + '"', x, 240);
+                    
+                    if (i < decX.length - 1) {
+                        ctx.strokeStyle = '#666';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.moveTo(x + 50, 180);
+                        ctx.lineTo(decX[i + 1] - 50, 180);
+                        ctx.stroke();
+                    }
+                });
+                
+                // Bottleneck annotation
+                ctx.fillStyle = '#e74c3c';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('⚠ Bottleneck: All info compressed here', 550, 280);
+            }
+            
+            // Attention Heatmap
+            const attentionCanvas = document.getElementById('attentionCanvas');
+            if (attentionCanvas) {
+                const ctx = attentionCanvas.getContext('2d');
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Attention Weights: English → French Translation', 600, 30);
+                
+                const inputWords = ['I', 'love', 'cats', 'very', 'much'];
+                const outputWords = ['J\'', 'aime', 'beaucoup', 'les', 'chats'];
+                
+                const cellSize = 80;
+                const startX = 300;
+                const startY = 100;
+                
+                // Attention weights (higher = more attention)
+                const weights = [
+                    [0.9, 0.1, 0.0, 0.0, 0.0],  // J' attends to I
+                    [0.1, 0.8, 0.0, 0.0, 0.1],  // aime attends to love
+                    [0.0, 0.1, 0.0, 0.4, 0.5],  // beaucoup attends to very much
+                    [0.0, 0.0, 0.1, 0.0, 0.9],  // les attends to cats
+                    [0.0, 0.0, 0.9, 0.1, 0.0]   // chats attends to cats
+                ];
+                
+                // Draw grid
+                outputWords.forEach((word, i) => {
+                    ctx.fillStyle = '#666';
+                    ctx.font = '12px Arial';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(word, startX - 10, startY + i * cellSize + 45);
+                    
+                    inputWords.forEach((inWord, j) => {
+                        if (i === 0) {
+                            ctx.save();
+                            ctx.translate(startX + j * cellSize + 40, startY - 20);
+                            ctx.rotate(-Math.PI / 4);
+                            ctx.textAlign = 'left';
+                            ctx.fillText(inWord, 0, 0);
+                            ctx.restore();
+                        }
+                        
+                        const weight = weights[i][j];
+                        const intensity = weight;
+                        ctx.fillStyle = `rgba(231, 76, 60, ${intensity})`;
+                        ctx.fillRect(startX + j * cellSize, startY + i * cellSize, cellSize, cellSize);
+                        ctx.strokeStyle = '#333';
+                        ctx.lineWidth = 1;
+                        ctx.strokeRect(startX + j * cellSize, startY + i * cellSize, cellSize, cellSize);
+                        
+                        ctx.fillStyle = weight > 0.5 ? 'white' : '#333';
+                        ctx.font = 'bold 14px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(weight.toFixed(1), startX + j * cellSize + 40, startY + i * cellSize + 45);
+                    });
+                });
+                
+                // Legend
+                ctx.fillStyle = '#333';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'left';
+                ctx.fillText('Darker red = Higher attention', 900, 200);
+                ctx.fillText('Each row sums to 1.0', 900, 220);
+            }
+            
+            // Transformer
+            const transformerCanvas = document.getElementById('transformerCanvas');
+            if (transformerCanvas) {
+                const ctx = transformerCanvas.getContext('2d');
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Transformer Block Architecture', 600, 30);
+                
+                const blocks = [
+                    {x: 600, y: 100, w: 300, h: 60, label: 'Multi-Head\nSelf-Attention', color: '#3498db'},
+                    {x: 600, y: 190, w: 150, h: 40, label: 'Add & Norm', color: '#f39c12'},
+                    {x: 600, y: 260, w: 300, h: 60, label: 'Feed Forward\n(Dense → ReLU → Dense)', color: '#2ecc71'},
+                    {x: 600, y: 350, w: 150, h: 40, label: 'Add & Norm', color: '#f39c12'},
+                ];
+                
+                blocks.forEach((block, i) => {
+                    ctx.fillStyle = block.color;
+                    ctx.fillRect(block.x - block.w / 2, block.y, block.w, block.h);
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(block.x - block.w / 2, block.y, block.w, block.h);
+                    
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 14px Arial';
+                    const lines = block.label.split('\n');
+                    lines.forEach((line, j) => {
+                        ctx.fillText(line, block.x, block.y + block.h / 2 + j * 16 - 5);
+                    });
+                    
+                    // Arrows
+                    if (i < blocks.length - 1) {
+                        ctx.strokeStyle = '#666';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.moveTo(block.x, block.y + block.h);
+                        ctx.lineTo(block.x, blocks[i + 1].y);
+                        ctx.stroke();
+                    }
+                    
+                    // Skip connections (residual)
+                    if (i === 0 || i === 2) {
+                        ctx.strokeStyle = '#e74c3c';
+                        ctx.lineWidth = 3;
+                        ctx.setLineDash([5, 5]);
+                        ctx.beginPath();
+                        ctx.moveTo(block.x - block.w / 2 - 40, block.y + block.h / 2);
+                        ctx.lineTo(block.x - block.w / 2 - 40, blocks[i + 1].y + blocks[i + 1].h / 2);
+                        ctx.lineTo(blocks[i + 1].x - blocks[i + 1].w / 2, blocks[i + 1].y + blocks[i + 1].h / 2);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                    }
+                });
+                
+                // Input/Output
+                ctx.fillStyle = '#666';
+                ctx.font = '16px Arial';
+                ctx.fillText('Input + Positional Encoding', 600, 80);
+                ctx.fillText('Output to Next Layer', 600, 420);
+                
+                // Multi-head explanation
+                ctx.fillStyle = '#333';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'left';
+                ctx.fillText('Multi-Head: 8-16 parallel attention', 850, 120);
+                ctx.fillText('mechanisms learn different patterns', 850, 135);
+                
+                ctx.fillStyle = '#e74c3c';
+                ctx.fillText('Skip Connections (red dashed)', 850, 280);
+                ctx.fillText('preserve gradient flow', 850, 295);
+            }
+        });
+    </script>
+</body>
+</html>

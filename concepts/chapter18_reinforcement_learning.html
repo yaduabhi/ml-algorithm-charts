@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Chapter 18: Reinforcement Learning</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%); padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; background: white; border-radius: 20px; padding: 40px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        h1 { color: #84fab0; text-align: center; margin-bottom: 10px; font-size: 2.5em; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 40px; font-size: 1.2em; }
+        .section { margin-bottom: 50px; padding: 30px; background: linear-gradient(to right, #f0fff4, #fff); border-radius: 15px; border-left: 5px solid #84fab0; box-shadow: 0 4px 6px rgba(0,0,0,0.07); }
+        h2 { color: #8fd3f4; margin-bottom: 20px; font-size: 1.8em; }
+        h2::before { content: "🎮"; margin-right: 10px; }
+        canvas { background: white; border-radius: 8px; }
+        .description { background: #e6ffed; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 4px solid #84fab0; color: #333; line-height: 1.6; }
+        .key-insight { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); padding: 20px; border-radius: 10px; margin: 20px: 0; border-left: 5px solid #ff6b6b; font-weight: 500; }
+        .key-insight::before { content: "💡 "; font-size: 1.5em; }
+        .chart-container { position: relative; height: 400px; margin: 20px 0; background: white; padding: 20px; border-radius: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Chapter 18: Reinforcement Learning</h1>
+        <div class="subtitle">Learning Through Trial and Error</div>
+        
+        <div class="section">
+            <h2>RL Cycle: Agent-Environment Interaction</h2>
+            <div class="description">
+                Agent observes state, takes action, receives reward and new state. Goal: Learn policy that maximizes cumulative reward over time. Unlike supervised learning, no labeled correct actions—only reward signals.
+            </div>
+            <canvas id="rlCycleCanvas" width="1200" height="450"></canvas>
+            <div class="key-insight">
+                Key challenge: Credit assignment—which actions led to reward? Exploration vs exploitation trade-off.
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Q-Learning: Q-Table</h2>
+            <div class="description">
+                Q-learning learns Q(s,a): expected cumulative reward for taking action a in state s. Q-table stores values for all state-action pairs. Bellman equation updates values iteratively.
+            </div>
+            <canvas id="qTableCanvas" width="1200" height="450"></canvas>
+            <div class="key-insight">
+                Q-update: Q(s,a) ← Q(s,a) + α[r + γ max Q(s',a') - Q(s,a)]. α = learning rate, γ = discount factor.
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Deep Q-Network (DQN)</h2>
+            <div class="description">
+                DQN replaces Q-table with neural network for high-dimensional states (images). Network approximates Q-function. Experience replay and target network stabilize training.
+            </div>
+            <canvas id="dqnCanvas" width="1200" height="450"></canvas>
+            <div class="key-insight">
+                Innovations: Experience replay (break temporal correlation), target network (stabilize Q-values), frame stacking (capture motion).
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Policy Gradient Methods</h2>
+            <div class="description">
+                Instead of learning Q-values, directly optimize policy π(a|s). Policy gradient shifts probability toward actions with higher returns. REINFORCE, A2C, PPO are popular algorithms.
+            </div>
+            <div class="chart-container">
+                <canvas id="policyChart"></canvas>
+            </div>
+            <div class="key-insight">
+                Advantage: Works for continuous actions, stochastic policies. PPO (Proximal Policy Optimization) is current standard.
+            </div>
+
+            <!-- Key Takeaways -->
+            <div class="section">
+                <h2>💡 Key Takeaways</h2>
+                <div class="description">
+                    <h3>Essential Concepts from Chapter 18:</h3>
+                    <ul style="line-height: 2; color: #333;">
+                        <li><strong>Reinforcement Learning:</strong> Agent learns by trial and error through rewards and penalties</li>
+                        <li><strong>MDP:</strong> Markov Decision Process models states, actions, transitions, and rewards</li>
+                        <li><strong>Policy:</strong> Strategy mapping states to actions (what to do)</li>
+                        <li><strong>Value Function:</strong> Expected cumulative reward from each state</li>
+                        <li><strong>Q-Value:</strong> Expected reward for taking action in state, then following policy</li>
+                        <li><strong>Q-Learning:</strong> Off-policy algorithm learning optimal Q-values through Bellman equation</li>
+                        <li><strong>Exploration vs Exploitation:</strong> Try new actions vs use best known action; ε-greedy balance</li>
+                        <li><strong>DQN:</strong> Deep Q-Network uses neural network to approximate Q-values for high-dimensional states</li>
+                        <li><strong>Experience Replay:</strong> Store and sample past experiences; breaks correlation, stabilizes training</li>
+                        <li><strong>Target Network:</strong> Separate network for stable Q-value targets; updated periodically</li>
+                        <li><strong>Policy Gradients:</strong> Directly optimize policy parameters; handle continuous actions</li>
+                        <li><strong>REINFORCE:</strong> Monte Carlo policy gradient algorithm; uses full episode returns</li>
+                        <li><strong>Actor-Critic:</strong> Combines policy gradients (actor) with value function (critic)</li>
+                        <li><strong>Applications:</strong> Game playing (AlphaGo), robotics, autonomous vehicles, resource management</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // RL Cycle
+            const rlCanvas = document.getElementById('rlCycleCanvas');
+            if (rlCanvas) {
+                const ctx = rlCanvas.getContext('2d');
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Reinforcement Learning Cycle', 600, 30);
+                
+                // Agent
+                ctx.fillStyle = '#3498db';
+                ctx.beginPath();
+                ctx.arc(300, 225, 80, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 20px Arial';
+                ctx.fillText('Agent', 300, 230);
+                
+                // Environment
+                ctx.fillStyle = '#2ecc71';
+                ctx.beginPath();
+                ctx.arc(900, 225, 80, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.fillStyle = 'white';
+                ctx.fillText('Environment', 900, 230);
+                
+                // Action arrow
+                ctx.strokeStyle = '#e74c3c';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.moveTo(380, 180);
+                ctx.bezierCurveTo(600, 100, 700, 100, 820, 180);
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.moveTo(820, 180);
+                ctx.lineTo(805, 175);
+                ctx.lineTo(810, 190);
+                ctx.closePath();
+                ctx.fillStyle = '#e74c3c';
+                ctx.fill();
+                
+                ctx.font = 'bold 16px Arial';
+                ctx.fillText('Action (a)', 600, 120);
+                
+                // State & Reward arrow
+                ctx.strokeStyle = '#9b59b6';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.moveTo(820, 270);
+                ctx.bezierCurveTo(700, 350, 600, 350, 380, 270);
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.moveTo(380, 270);
+                ctx.lineTo(395, 265);
+                ctx.lineTo(390, 280);
+                ctx.closePath();
+                ctx.fillStyle = '#9b59b6';
+                ctx.fill();
+                
+                ctx.font = 'bold 16px Arial';
+                ctx.fillText('State (s) & Reward (r)', 600, 370);
+                
+                // Policy notation
+                ctx.fillStyle = '#333';
+                ctx.font = '14px Arial';
+                ctx.fillText('Policy π: s → a', 300, 340);
+                ctx.fillText('Goal: Max Σ rewards', 300, 360);
+            }
+            
+            // Q-Table
+            const qTableCanvas = document.getElementById('qTableCanvas');
+            if (qTableCanvas) {
+                const ctx = qTableCanvas.getContext('2d');
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Q-Table: State-Action Values', 600, 30);
+                
+                const states = ['S1', 'S2', 'S3', 'S4', 'S5'];
+                const actions = ['Up', 'Down', 'Left', 'Right'];
+                const cellW = 120;
+                const cellH = 60;
+                const startX = 300;
+                const startY = 100;
+                
+                // Headers
+                ctx.fillStyle = '#666';
+                ctx.font = 'bold 14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('States', startX - 80, startY + cellH / 2 + 100);
+                
+                actions.forEach((action, i) => {
+                    ctx.fillText(action, startX + i * cellW + cellW / 2, startY - 15);
+                });
+                
+                // Q-values
+                const qValues = [
+                    [0.8, 0.2, 0.1, 0.3],
+                    [0.5, 0.9, 0.4, 0.2],
+                    [0.3, 0.1, 0.7, 0.6],
+                    [0.2, 0.4, 0.5, 0.8],
+                    [0.9, 0.3, 0.2, 0.1]
+                ];
+                
+                states.forEach((state, i) => {
+                    ctx.fillStyle = '#666';
+                    ctx.font = 'bold 14px Arial';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(state, startX - 20, startY + i * cellH + cellH / 2 + 5);
+                    
+                    actions.forEach((action, j) => {
+                        const qVal = qValues[i][j];
+                        const maxQ = Math.max(...qValues[i]);
+                        const isMax = qVal === maxQ;
+                        
+                        ctx.fillStyle = isMax ? '#2ecc71' : `rgba(52, 152, 219, ${qVal})`;
+                        ctx.fillRect(startX + j * cellW, startY + i * cellH, cellW, cellH);
+                        ctx.strokeStyle = '#333';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(startX + j * cellW, startY + i * cellH, cellW, cellH);
+                        
+                        ctx.fillStyle = isMax ? 'white' : '#333';
+                        ctx.font = isMax ? 'bold 16px Arial' : '14px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(qVal.toFixed(1), startX + j * cellW + cellW / 2, startY + i * cellH + cellH / 2 + 5);
+                    });
+                });
+                
+                // Legend
+                ctx.fillStyle = '#2ecc71';
+                ctx.fillRect(300, 420, 30, 20);
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(300, 420, 30, 20);
+                ctx.fillStyle = '#333';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'left';
+                ctx.fillText('= Best action (highest Q-value)', 340, 435);
+            }
+            
+            // DQN
+            const dqnCanvas = document.getElementById('dqnCanvas');
+            if (dqnCanvas) {
+                const ctx = dqnCanvas.getContext('2d');
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Deep Q-Network Architecture', 600, 30);
+                
+                // Input (game screen)
+                ctx.fillStyle = '#3498db';
+                ctx.fillRect(100, 150, 150, 150);
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(100, 150, 150, 150);
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 14px Arial';
+                ctx.fillText('State', 175, 215);
+                ctx.fillText('84×84×4', 175, 235);
+                ctx.fillText('(4 frames)', 175, 252);
+                
+                // Conv layers
+                const convLayers = [
+                    {x: 330, w: 80, h: 120, label: 'Conv\n32'},
+                    {x: 470, w: 60, h: 100, label: 'Conv\n64'},
+                    {x: 590, w: 50, h: 80, label: 'Conv\n64'}
+                ];
+                
+                convLayers.forEach(layer => {
+                    ctx.fillStyle = '#2ecc71';
+                    ctx.fillRect(layer.x - layer.w / 2, 225 - layer.h / 2, layer.w, layer.h);
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(layer.x - layer.w / 2, 225 - layer.h / 2, layer.w, layer.h);
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 12px Arial';
+                    const lines = layer.label.split('\n');
+                    lines.forEach((line, i) => {
+                        ctx.fillText(line, layer.x, 220 + i * 15);
+                    });
+                });
+                
+                // Dense layers
+                ctx.fillStyle = '#f39c12';
+                ctx.fillRect(700, 175, 100, 100);
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(700, 175, 100, 100);
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 14px Arial';
+                ctx.fillText('Dense', 750, 220);
+                ctx.fillText('512', 750, 238);
+                
+                // Output Q-values
+                ctx.fillStyle = '#e74c3c';
+                ctx.fillRect(880, 175, 120, 100);
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(880, 175, 120, 100);
+                ctx.fillStyle = 'white';
+                ctx.fillText('Q-Values', 940, 215);
+                ctx.font = '12px Arial';
+                ctx.fillText('Q(s, up) = 2.3', 940, 235);
+                ctx.fillText('Q(s, down) = 1.8', 940, 250);
+                ctx.fillText('Q(s, left) = 0.5', 940, 265);
+                
+                // Arrows
+                [[250, 225, 290, 225], [370, 225, 440, 225], [500, 225, 565, 225], [615, 225, 700, 225], [800, 225, 880, 225]].forEach(([x1, y1, x2, y2]) => {
+                    ctx.strokeStyle = '#666';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x2, y2);
+                    ctx.stroke();
+                });
+                
+                // Action selection
+                ctx.fillStyle = '#9b59b6';
+                ctx.beginPath();
+                ctx.arc(940, 340, 35, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 14px Arial';
+                ctx.fillText('Action:', 940, 335);
+                ctx.fillText('UP', 940, 350);
+                
+                ctx.strokeStyle = '#666';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(940, 275);
+                ctx.lineTo(940, 305);
+                ctx.stroke();
+                
+                ctx.fillStyle = '#333';
+                ctx.font = '12px Arial';
+                ctx.fillText('argmax Q-values', 940, 385);
+            }
+            
+            // Policy Gradient
+            const policyCtx = document.getElementById('policyChart');
+            if (policyCtx) {
+                const iterations = Array.from({length: 100}, (_, i) => i + 1);
+                const returns = iterations.map(i => 50 + 200 * (1 - Math.exp(-i / 20)) + (Math.random() - 0.5) * 30);
+                
+                new Chart(policyCtx, {
+                    type: 'line',
+                    data: {
+                        labels: iterations,
+                        datasets: [{
+                            label: 'Episode Return',
+                            data: returns,
+                            borderColor: '#2ecc71',
+                            backgroundColor: 'rgba(46, 204, 68, 0.1)',
+                            fill: true,
+                            borderWidth: 3,
+                            pointRadius: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Policy Gradient Training Progress',
+                                font: { size: 18 }
+                            },
+                            legend: {
+                                display: true,
+                                position: 'top'
+                            }
+                        },
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Training Episode'
+                                }
+                            },
+                            y: {
+                                title: {
+                                    display: true,
+                                    text: 'Cumulative Reward'
+                                },
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

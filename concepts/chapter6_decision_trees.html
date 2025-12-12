@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Chapter 6: Decision Trees</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 50px;
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .section h3 {
+            color: #764ba2;
+            margin: 25px 0 15px 0;
+            font-size: 1.5em;
+        }
+
+        .concept-box {
+            background: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .concept-title {
+            font-weight: 600;
+            color: #333;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+        }
+
+        .formula-box {
+            background: #e8eaf6;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #5e35b1;
+            margin: 20px 0;
+        }
+
+        .formula-box h4 {
+            color: #5e35b1;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .formula {
+            font-size: 1.3em;
+            margin: 15px 0;
+            color: #333;
+            font-family: 'Courier New', monospace;
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .tree-node {
+            background: white;
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px;
+            display: inline-block;
+            min-width: 180px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .tree-node.root {
+            background: #e8eaf6;
+            border-color: #5e35b1;
+        }
+
+        .tree-node.leaf {
+            background: #c8e6c9;
+            border-color: #43a047;
+        }
+
+        .tree-container {
+            text-align: center;
+            padding: 30px;
+            background: white;
+            margin: 20px 0;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        .tree-level {
+            margin: 30px 0;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .tree-connector {
+            width: 2px;
+            height: 40px;
+            background: #667eea;
+            margin: 0 auto;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .comparison-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-top: 4px solid #667eea;
+        }
+
+        .comparison-card h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .comparison-card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .comparison-card li {
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .comparison-card li:before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .canvas-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        canvas {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 20px 0;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .highlight-box {
+            background: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .highlight-box h4 {
+            color: #f57f17;
+            margin-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .split-visual {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .split-side {
+            flex: 1;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌳 Chapter 6: Decision Trees</h1>
+            <p>Versatile Algorithms for Classification & Regression</p>
+        </div>
+
+        <div class="content">
+            <!-- Introduction -->
+            <div class="section">
+                <h2>🔷 What are Decision Trees?</h2>
+                <div class="concept-box">
+                    <div class="concept-title">Intuitive & Interpretable Models</div>
+                    <p>Decision Trees are versatile machine learning algorithms that can perform both classification and regression tasks. They make predictions by learning simple decision rules from the data features.</p>
+                    
+                    <ul style="margin-top: 15px;">
+                        <li style="margin: 10px 0;">✓ <strong>White-box model:</strong> Easy to understand and interpret</li>
+                        <li style="margin: 10px 0;">✓ <strong>Non-parametric:</strong> No assumptions about data distribution</li>
+                        <li style="margin: 10px 0;">✓ <strong>Requires little data prep:</strong> No feature scaling needed</li>
+                        <li style="margin: 10px 0;">✓ <strong>Handles mixed data:</strong> Numerical and categorical features</li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box">
+                    <h4>💡 Core Metaphor</h4>
+                    <p>Think of a Decision Tree as playing "20 Questions" - at each step, ask a yes/no question about a feature to narrow down possibilities until you reach a conclusion.</p>
+                </div>
+            </div>
+
+            <!-- Decision Tree Structure -->
+            <div class="section">
+                <h2>🏗️ Tree Structure: Nodes & Splits</h2>
+                
+                <div class="concept-box">
+                    <div class="concept-title">Anatomy of a Decision Tree</div>
+                    <p>Iris Classification Example - Visual Tree Structure</p>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="treeCanvas" width="1200" height="450"></canvas>
+                </div>
+
+                <div class="comparison-grid">
+                    <div class="comparison-card">
+                        <h4>🌱 Root Node</h4>
+                        <ul>
+                            <li>Top node of the tree</li>
+                            <li>Contains all training samples</li>
+                            <li>First decision split</li>
+                            <li>Highest impurity</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-card">
+                        <h4>🔀 Internal Nodes</h4>
+                        <ul>
+                            <li>Represent feature tests</li>
+                            <li>Split data into subsets</li>
+                            <li>Have child nodes</li>
+                            <li>Intermediate purity</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-card">
+                        <h4>🍃 Leaf Nodes</h4>
+                        <ul>
+                            <li>Terminal nodes (no children)</li>
+                            <li>Contain predictions</li>
+                            <li>Pure or nearly pure</li>
+                            <li>Final classifications</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CART Algorithm -->
+            <div class="section">
+                <h2>⚙️ CART Algorithm (Classification and Regression Trees)</h2>
+                <div class="concept-box">
+                    <div class="concept-title">How Scikit-Learn Builds Trees</div>
+                    <p>The CART algorithm splits the training set into two subsets using a single feature k and a threshold t<sub>k</sub>. It searches for the pair (k, t<sub>k</sub>) that produces the <strong>purest subsets</strong> (weighted by size).</p>
+                    
+                    <div class="formula-box">
+                        <h4>CART Cost Function for Classification:</h4>
+                        <div class="formula">
+                            J(k, t<sub>k</sub>) = (m<sub>left</sub>/m)·G<sub>left</sub> + (m<sub>right</sub>/m)·G<sub>right</sub>
+                        </div>
+                        <p style="margin-top: 15px;">Where:</p>
+                        <ul>
+                            <li><strong>k</strong> = feature to split on</li>
+                            <li><strong>t<sub>k</sub></strong> = threshold for feature k</li>
+                            <li><strong>m<sub>left/right</sub></strong> = number of samples in left/right subset</li>
+                            <li><strong>G<sub>left/right</sub></strong> = impurity of left/right subset</li>
+                            <li><strong>m</strong> = total samples at this node</li>
+                        </ul>
+                        <p style="margin-top: 15px;">CART algorithm tries to <strong>minimize</strong> this cost function.</p>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <h4>🔍 Greedy Algorithm</h4>
+                    <p>CART is a <strong>greedy algorithm</strong>: it searches for the optimal split at the current node, but doesn't check if this leads to the globally optimal tree several levels down. This makes it relatively fast but not guaranteed to find the absolute best tree.</p>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="splitCanvas" width="1200" height="400"></canvas>
+                </div>
+            </div>
+
+            <!-- Impurity Measures -->
+            <div class="section">
+                <h2>📊 Impurity Measures: Gini vs Entropy</h2>
+                <div class="concept-box">
+                    <div class="concept-title">Measuring Node Purity</div>
+                    <p>An impurity measure quantifies how mixed the classes are in a node. A node is <strong>pure</strong> (impurity = 0) if all samples belong to the same class.</p>
+                </div>
+
+                <div class="split-visual">
+                    <div class="split-side">
+                        <h3 style="color: #667eea;">Gini Impurity</h3>
+                        <div class="formula-box">
+                            <h4>Formula:</h4>
+                            <div class="formula">
+                                G<sub>i</sub> = 1 - Σ p<sub>i,k</sub>²
+                            </div>
+                            <p style="margin-top: 10px;">k=1 to n (classes)</p>
+                        </div>
+                        <p><strong>Where:</strong></p>
+                        <ul>
+                            <li>p<sub>i,k</sub> = ratio of class k instances among training instances in node i</li>
+                        </ul>
+                        <p style="margin-top: 15px;"><strong>Properties:</strong></p>
+                        <ul>
+                            <li>✓ Default in Scikit-Learn</li>
+                            <li>✓ Faster to compute</li>
+                            <li>✓ Range: [0, 1-1/n]</li>
+                            <li>✓ Measures probability of misclassification</li>
+                        </ul>
+                    </div>
+
+                    <div class="split-side">
+                        <h3 style="color: #764ba2;">Entropy</h3>
+                        <div class="formula-box">
+                            <h4>Formula:</h4>
+                            <div class="formula">
+                                H<sub>i</sub> = - Σ p<sub>i,k</sub> log₂(p<sub>i,k</sub>)
+                            </div>
+                            <p style="margin-top: 10px;">k=1 to n (classes), p<sub>i,k</sub> ≠ 0</p>
+                        </div>
+                        <p><strong>Where:</strong></p>
+                        <ul>
+                            <li>p<sub>i,k</sub> = ratio of class k instances in node i</li>
+                        </ul>
+                        <p style="margin-top: 15px;"><strong>Properties:</strong></p>
+                        <ul>
+                            <li>✓ From information theory</li>
+                            <li>✓ Produces slightly more balanced trees</li>
+                            <li>✓ Range: [0, log₂(n)]</li>
+                            <li>✓ Measures disorder/uncertainty</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="impurityChart"></canvas>
+                </div>
+
+                <div class="highlight-box">
+                    <h4>🤔 Which to Use?</h4>
+                    <p>In practice, Gini and Entropy produce very similar results. Gini is slightly faster to compute, so it's a good default. Entropy may produce slightly more balanced trees.</p>
+                </div>
+
+                <h3>Examples:</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Scenario</th>
+                            <th>Class Distribution</th>
+                            <th>Gini</th>
+                            <th>Entropy</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Pure Node</strong></td>
+                            <td>100% class A</td>
+                            <td>0.0</td>
+                            <td>0.0</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Maximum Impurity (2 classes)</strong></td>
+                            <td>50% A, 50% B</td>
+                            <td>0.5</td>
+                            <td>1.0</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Moderate Impurity</strong></td>
+                            <td>70% A, 30% B</td>
+                            <td>0.42</td>
+                            <td>0.88</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Nearly Pure</strong></td>
+                            <td>90% A, 10% B</td>
+                            <td>0.18</td>
+                            <td>0.47</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Decision Boundaries -->
+            <div class="section">
+                <h2>🔲 Decision Boundaries: Axis-Parallel Splits</h2>
+                <div class="concept-box">
+                    <div class="concept-title">Rectangular Partitions</div>
+                    <p>Decision Trees create decision boundaries that are <strong>perpendicular to feature axes</strong>, dividing the feature space into rectangular regions.</p>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="boundariesCanvas" width="1200" height="500"></canvas>
+                </div>
+
+                <div class="highlight-box">
+                    <h4>⚠️ Limitation</h4>
+                    <p>Decision Trees struggle with diagonal boundaries because they can only make axis-parallel splits. This can lead to unnecessarily complex trees for simple diagonal patterns.</p>
+                </div>
+            </div>
+
+            <!-- Regularization -->
+            <div class="section">
+                <h2>✂️ Regularization: Preventing Overfitting</h2>
+                <div class="concept-box">
+                    <div class="concept-title">Non-Parametric Models Need Constraints</div>
+                    <p>Decision Trees are <strong>non-parametric models</strong>, meaning their number of parameters is not predetermined. Without restrictions, trees will grow to fit every training sample perfectly (overfitting).</p>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Description</th>
+                            <th>Effect</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>max_depth</strong></td>
+                            <td>Maximum tree depth</td>
+                            <td>Limits how deep the tree can grow</td>
+                        </tr>
+                        <tr>
+                            <td><strong>min_samples_split</strong></td>
+                            <td>Min samples required to split</td>
+                            <td>Node must have this many samples to split further</td>
+                        </tr>
+                        <tr>
+                            <td><strong>min_samples_leaf</strong></td>
+                            <td>Min samples in leaf node</td>
+                            <td>Leaf must contain at least this many samples</td>
+                        </tr>
+                        <tr>
+                            <td><strong>max_leaf_nodes</strong></td>
+                            <td>Maximum number of leaves</td>
+                            <td>Limits total leaf nodes in the tree</td>
+                        </tr>
+                        <tr>
+                            <td><strong>max_features</strong></td>
+                            <td>Max features for split</td>
+                            <td>Considers only this many features when splitting</td>
+                        </tr>
+                        <tr>
+                            <td><strong>min_impurity_decrease</strong></td>
+                            <td>Min impurity decrease to split</td>
+                            <td>Only split if impurity decreases by this amount</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="chart-container">
+                    <canvas id="regularizationChart"></canvas>
+                </div>
+
+                <div class="comparison-grid">
+                    <div class="comparison-card">
+                        <h4>🌴 Unrestricted Tree (Overfit)</h4>
+                        <ul>
+                            <li>Very deep tree</li>
+                            <li>Many leaf nodes</li>
+                            <li>Perfect training accuracy</li>
+                            <li>Poor test accuracy</li>
+                            <li>Captures noise</li>
+                            <li>Complex decision boundaries</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-card">
+                        <h4>🌳 Pruned Tree (Just Right)</h4>
+                        <ul>
+                            <li>Moderate depth</li>
+                            <li>Balanced leaf count</li>
+                            <li>Good training accuracy</li>
+                            <li>Good test accuracy</li>
+                            <li>Generalizes well</li>
+                            <li>Simple decision boundaries</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-card">
+                        <h4>🌿 Over-pruned (Underfit)</h4>
+                        <ul>
+                            <li>Shallow tree</li>
+                            <li>Few leaf nodes</li>
+                            <li>Poor training accuracy</li>
+                            <li>Poor test accuracy</li>
+                            <li>Misses patterns</li>
+                            <li>Oversimplified boundaries</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Regression with Trees -->
+            <div class="section">
+                <h2>📈 Regression with Decision Trees</h2>
+                <div class="concept-box">
+                    <div class="concept-title">Predicting Continuous Values</div>
+                    <p>Decision Trees can also perform regression by predicting the <strong>average value</strong> of samples in each leaf node.</p>
+                    
+                    <div class="formula-box">
+                        <h4>CART Cost Function for Regression:</h4>
+                        <div class="formula">
+                            J(k, t<sub>k</sub>) = (m<sub>left</sub>/m)·MSE<sub>left</sub> + (m<sub>right</sub>/m)·MSE<sub>right</sub>
+                        </div>
+                        <p style="margin-top: 15px;">Where MSE (Mean Squared Error) of node:</p>
+                        <div class="formula">
+                            MSE<sub>node</sub> = (1/m<sub>node</sub>) Σ (y<sub>i</sub> - ȳ<sub>node</sub>)²
+                        </div>
+                        <ul>
+                            <li><strong>ȳ<sub>node</sub></strong> = average target value in the node</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="regressionCanvas" width="1200" height="400"></canvas>
+                </div>
+
+                <div class="highlight-box">
+                    <h4>📊 Prediction</h4>
+                    <p>Each leaf predicts the <strong>mean target value</strong> of its training samples. This creates a <strong>step function</strong> that approximates the underlying pattern.</p>
+                </div>
+            </div>
+
+            <!-- Instability -->
+            <div class="section">
+                <h2>⚠️ Instability: Sensitive to Data Variations</h2>
+                <div class="concept-box">
+                    <div class="concept-title">Main Limitation of Decision Trees</div>
+                    <p>Decision Trees are very sensitive to small variations in training data. A small change can produce a completely different tree.</p>
+                </div>
+
+                <div class="comparison-grid">
+                    <div class="comparison-card">
+                        <h4>🔄 Rotation Sensitivity</h4>
+                        <ul>
+                            <li>Prefer axis-aligned splits</li>
+                            <li>Rotating data changes tree</li>
+                            <li>Diagonal patterns are hard</li>
+                            <li>Solution: PCA preprocessing</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-card">
+                        <h4>🎲 Random Variations</h4>
+                        <ul>
+                            <li>Small data changes → big tree changes</li>
+                            <li>High variance model</li>
+                            <li>Different train/test splits vary</li>
+                            <li>Solution: Random Forests (Ch 7)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <h4>💡 Solution: Ensemble Methods</h4>
+                    <p>Random Forests (Chapter 7) solve this instability by averaging predictions from many trees trained on different random subsets of data and features.</p>
+                </div>
+            </div>
+
+            <!-- Key Takeaways -->
+            <div class="section">
+                <h2>💡 Key Takeaways</h2>
+                <div class="highlight-box">
+                    <h4>Essential Concepts from Chapter 6:</h4>
+                    <ul>
+                        <li><strong>White-Box Model:</strong> Easy to understand and interpret (unlike neural networks)</li>
+                        <li><strong>CART Algorithm:</strong> Greedy algorithm that splits to minimize impurity</li>
+                        <li><strong>Gini Impurity:</strong> Default measure, faster to compute (1 - Σp²)</li>
+                        <li><strong>Entropy:</strong> Information theory measure (-Σp·log(p)), more balanced trees</li>
+                        <li><strong>Axis-Parallel Splits:</strong> Creates rectangular decision boundaries</li>
+                        <li><strong>Non-Parametric:</strong> Number of parameters not predetermined</li>
+                        <li><strong>Regularization Essential:</strong> max_depth, min_samples_split, min_samples_leaf</li>
+                        <li><strong>No Feature Scaling Needed:</strong> Works with raw features</li>
+                        <li><strong>Handles Mixed Data:</strong> Numerical and categorical features</li>
+                        <li><strong>Regression Support:</strong> Predicts mean value in leaf nodes</li>
+                        <li><strong>Instability:</strong> Sensitive to data variations, rotation</li>
+                        <li><strong>Solution:</strong> Use Random Forests for stability (Chapter 7)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        console.log('Script started');
+        
+        // Wait for DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, initializing visualizations...');
+            initializeVisualizations();
+        });
+        
+        function initializeVisualizations() {
+            // Decision Tree Structure Visualization
+            const treeCanvas = document.getElementById('treeCanvas');
+            if (!treeCanvas) {
+                console.error('treeCanvas not found!');
+                return;
+            }
+            const treeCtx = treeCanvas.getContext('2d');
+        
+            function drawDecisionTree() {
+                console.log('Drawing decision tree');
+            treeCtx.fillStyle = '#333';
+            treeCtx.font = 'bold 20px Arial';
+            treeCtx.textAlign = 'center';
+            treeCtx.fillText('Iris Classification Decision Tree', 600, 25);
+            
+            // Tree structure
+            const nodes = [
+                // Root
+                {x: 600, y: 80, type: 'root', text: 'Petal length ≤ 2.45?', gini: '0.667', samples: '150'},
+                // Level 1
+                {x: 300, y: 180, type: 'leaf', text: 'Setosa', gini: '0.0', samples: '50'},
+                {x: 900, y: 180, type: 'internal', text: 'Petal width ≤ 1.75?', gini: '0.5', samples: '100'},
+                // Level 2
+                {x: 750, y: 320, type: 'leaf', text: 'Versicolor', gini: '0.168', samples: '54'},
+                {x: 1050, y: 320, type: 'leaf', text: 'Virginica', gini: '0.043', samples: '46'}
+            ];
+            
+            // Draw connections
+            const connections = [
+                {from: 0, to: 1, label: 'True'},
+                {from: 0, to: 2, label: 'False'},
+                {from: 2, to: 3, label: 'True'},
+                {from: 2, to: 4, label: 'False'}
+            ];
+            
+            connections.forEach(conn => {
+                const from = nodes[conn.from];
+                const to = nodes[conn.to];
+                
+                treeCtx.strokeStyle = '#999';
+                treeCtx.lineWidth = 2;
+                treeCtx.beginPath();
+                treeCtx.moveTo(from.x, from.y + 35);
+                treeCtx.lineTo(to.x, to.y - 35);
+                treeCtx.stroke();
+                
+                // Label
+                const midX = (from.x + to.x) / 2;
+                const midY = (from.y + to.y) / 2;
+                treeCtx.fillStyle = '#666';
+                treeCtx.font = '12px Arial';
+                treeCtx.fillText(conn.label, midX, midY);
+            });
+            
+            // Draw nodes
+            nodes.forEach(node => {
+                const width = 140;
+                const height = 70;
+                const x = node.x - width / 2;
+                const y = node.y - height / 2;
+                
+                // Node background
+                if (node.type === 'root') {
+                    treeCtx.fillStyle = '#e8eaf6';
+                    treeCtx.strokeStyle = '#5e35b1';
+                } else if (node.type === 'leaf') {
+                    treeCtx.fillStyle = '#c8e6c9';
+                    treeCtx.strokeStyle = '#43a047';
+                } else {
+                    treeCtx.fillStyle = '#fff9c4';
+                    treeCtx.strokeStyle = '#fbc02d';
+                }
+                
+                treeCtx.lineWidth = 3;
+                treeCtx.fillRect(x, y, width, height);
+                treeCtx.strokeRect(x, y, width, height);
+                
+                // Node text
+                treeCtx.fillStyle = '#333';
+                treeCtx.font = 'bold 13px Arial';
+                treeCtx.textAlign = 'center';
+                treeCtx.fillText(node.text, node.x, node.y - 10);
+                
+                treeCtx.font = '11px Arial';
+                treeCtx.fillStyle = '#666';
+                treeCtx.fillText(`gini = ${node.gini}`, node.x, node.y + 8);
+                treeCtx.fillText(`samples = ${node.samples}`, node.x, node.y + 22);
+            });
+            
+            // Legend
+            treeCtx.font = '14px Arial';
+            treeCtx.textAlign = 'left';
+            
+            treeCtx.fillStyle = '#e8eaf6';
+            treeCtx.fillRect(50, 380, 30, 20);
+            treeCtx.strokeStyle = '#5e35b1';
+            treeCtx.lineWidth = 2;
+            treeCtx.strokeRect(50, 380, 30, 20);
+            treeCtx.fillStyle = '#333';
+            treeCtx.fillText('Root Node', 90, 395);
+            
+            treeCtx.fillStyle = '#fff9c4';
+            treeCtx.fillRect(250, 380, 30, 20);
+            treeCtx.strokeStyle = '#fbc02d';
+            treeCtx.strokeRect(250, 380, 30, 20);
+            treeCtx.fillStyle = '#333';
+            treeCtx.fillText('Internal Node', 290, 395);
+            
+            treeCtx.fillStyle = '#c8e6c9';
+            treeCtx.fillRect(500, 380, 30, 20);
+            treeCtx.strokeStyle = '#43a047';
+            treeCtx.strokeRect(500, 380, 30, 20);
+            treeCtx.fillStyle = '#333';
+            treeCtx.fillText('Leaf Node (Prediction)', 540, 395);
+        }
+        
+            drawDecisionTree();
+
+            // Feature Split Visualization
+            const splitCanvas = document.getElementById('splitCanvas');
+            if (!splitCanvas) {
+                console.error('splitCanvas not found!');
+                return;
+            }
+            const splitCtx = splitCanvas.getContext('2d');
+        
+            function drawSplit() {
+                console.log('Drawing split');
+            splitCtx.fillStyle = '#333';
+            splitCtx.font = 'bold 20px Arial';
+            splitCtx.textAlign = 'center';
+            splitCtx.fillText('CART Algorithm: Finding the Best Split (2D Feature Space)', 600, 30);
+            
+            // Generate clustered data
+            const data = [];
+            // Cluster 1 (top-left, cyan)
+            for (let i = 0; i < 25; i++) {
+                const x = 150 + Math.random() * 150;
+                const y = 100 + Math.random() * 80;
+                data.push({x, y, class: 0});
+            }
+            // Cluster 2 (bottom-left, red)
+            for (let i = 0; i < 25; i++) {
+                const x = 150 + Math.random() * 180;
+                const y = 240 + Math.random() * 100;
+                data.push({x, y, class: 1});
+            }
+            // Cluster 3 (right, yellow)
+            for (let i = 0; i < 30; i++) {
+                const x = 700 + Math.random() * 350;
+                const y = 120 + Math.random() * 200;
+                data.push({x, y, class: 2});
+            }
+            
+            // Draw background regions
+            splitCtx.fillStyle = 'rgba(78, 205, 196, 0.1)';
+            splitCtx.fillRect(100, 80, 420, 120);
+            
+            splitCtx.fillStyle = 'rgba(255, 107, 107, 0.1)';
+            splitCtx.fillRect(100, 200, 420, 170);
+            
+            splitCtx.fillStyle = 'rgba(255, 217, 61, 0.1)';
+            splitCtx.fillRect(520, 80, 580, 290);
+            
+            // Draw split lines
+            splitCtx.strokeStyle = '#667eea';
+            splitCtx.lineWidth = 4;
+            splitCtx.setLineDash([]);
+            splitCtx.beginPath();
+            splitCtx.moveTo(520, 80);
+            splitCtx.lineTo(520, 370);
+            splitCtx.stroke();
+            
+            splitCtx.strokeStyle = '#764ba2';
+            splitCtx.beginPath();
+            splitCtx.moveTo(100, 200);
+            splitCtx.lineTo(520, 200);
+            splitCtx.stroke();
+            
+            // Colors for classes
+            const colors = ['#4ecdc4', '#ff6b6b', '#ffd93d'];
+            const classNames = ['Cyan', 'Red', 'Yellow'];
+            
+            // Draw data points
+            data.forEach(p => {
+                splitCtx.fillStyle = colors[p.class];
+                splitCtx.beginPath();
+                splitCtx.arc(p.x, p.y, 6, 0, 2 * Math.PI);
+                splitCtx.fill();
+                splitCtx.strokeStyle = '#333';
+                splitCtx.lineWidth = 1;
+                splitCtx.stroke();
+            });
+            
+            // Arrows and labels
+            splitCtx.fillStyle = '#667eea';
+            splitCtx.font = 'bold 14px Arial';
+            splitCtx.textAlign = 'center';
+            splitCtx.fillText('1st Split', 545, 225);
+            splitCtx.fillText('Feature X ≤ 520', 545, 243);
+            
+            splitCtx.fillStyle = '#764ba2';
+            splitCtx.fillText('2nd Split', 280, 185);
+            splitCtx.fillText('Feature Y ≤ 200', 280, 203);
+            
+            // Region labels
+            splitCtx.fillStyle = '#333';
+            splitCtx.font = '16px Arial';
+            splitCtx.fillText('Region 1: Class Cyan', 250, 140);
+            splitCtx.fillText('Region 2: Class Red', 250, 290);
+            splitCtx.fillText('Region 3: Class Yellow', 800, 220);
+        }
+        
+            drawSplit();
+
+            // Impurity Comparison Chart
+            const impurityCanvas = document.getElementById('impurityChart');
+            if (!impurityCanvas) {
+                console.error('impurityChart not found!');
+                return;
+            }
+            const impurityCtx = impurityCanvas.getContext('2d');
+        const pValues = [];
+        const giniValues = [];
+        const entropyValues = [];
+        
+        for (let p = 0; p <= 1; p += 0.01) {
+            pValues.push(p.toFixed(2));
+            // Gini for binary classification
+            const gini = 1 - (p * p + (1 - p) * (1 - p));
+            giniValues.push(gini);
+            
+            // Entropy for binary classification
+            let entropy = 0;
+            if (p > 0 && p < 1) {
+                entropy = -(p * Math.log2(p) + (1 - p) * Math.log2(1 - p));
+            }
+            entropyValues.push(entropy);
+        }
+        
+        new Chart(impurityCtx, {
+            type: 'line',
+            data: {
+                labels: pValues.filter((_, i) => i % 10 === 0),
+                datasets: [{
+                    label: 'Gini Impurity',
+                    data: giniValues.filter((_, i) => i % 10 === 0),
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    pointRadius: 2,
+                    pointHoverRadius: 5
+                }, {
+                    label: 'Entropy (scaled by 0.5)',
+                    data: entropyValues.map(e => e * 0.5).filter((_, i) => i % 10 === 0),
+                    borderColor: '#764ba2',
+                    backgroundColor: 'rgba(118, 75, 162, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    pointRadius: 2,
+                    pointHoverRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Gini Impurity vs Entropy (Binary Classification)',
+                        font: { size: 18 }
+                    },
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Probability of Class 1 (p)',
+                            font: { size: 14 }
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Impurity',
+                            font: { size: 14 }
+                        },
+                        min: 0,
+                        max: 0.6
+                    }
+                }
+            }
+        });
+
+            // Decision Boundaries
+            const boundCanvas = document.getElementById('boundariesCanvas');
+            if (!boundCanvas) {
+                console.error('boundariesCanvas not found!');
+                return;
+            }
+            const boundCtx = boundCanvas.getContext('2d');
+        
+            function drawBoundaries() {
+                console.log('Drawing boundaries');
+            boundCtx.fillStyle = '#333';
+            boundCtx.font = 'bold 20px Arial';
+            boundCtx.textAlign = 'center';
+            boundCtx.fillText('Decision Boundaries: Rectangular Regions from Axis-Parallel Splits', 600, 30);
+            
+            // Draw colored background regions first
+            boundCtx.fillStyle = 'rgba(78, 205, 196, 0.15)';
+            boundCtx.fillRect(100, 60, 400, 190);
+            
+            boundCtx.fillStyle = 'rgba(255, 107, 107, 0.15)';
+            boundCtx.fillRect(500, 60, 600, 190);
+            
+            boundCtx.fillStyle = 'rgba(255, 217, 61, 0.15)';
+            boundCtx.fillRect(100, 250, 1000, 220);
+            
+            // Generate data with clear clusters
+            const clusters = [
+                {cx: 250, cy: 140, color: '#4ecdc4', count: 35, spread: 70},
+                {cx: 800, cy: 140, color: '#ff6b6b', count: 35, spread: 90},
+                {cx: 550, cy: 360, color: '#ffd93d', count: 40, spread: 120}
+            ];
+            
+            clusters.forEach(cluster => {
+                for (let i = 0; i < cluster.count; i++) {
+                    const angle = Math.random() * 2 * Math.PI;
+                    const r = Math.random() * cluster.spread;
+                    const x = cluster.cx + r * Math.cos(angle);
+                    const y = cluster.cy + r * Math.sin(angle);
+                    
+                    boundCtx.fillStyle = cluster.color;
+                    boundCtx.beginPath();
+                    boundCtx.arc(x, y, 5, 0, 2 * Math.PI);
+                    boundCtx.fill();
+                    boundCtx.strokeStyle = '#333';
+                    boundCtx.lineWidth = 1;
+                    boundCtx.stroke();
+                }
+            });
+            
+            // Draw decision boundaries (thick lines)
+            boundCtx.strokeStyle = '#667eea';
+            boundCtx.lineWidth = 4;
+            
+            // Vertical split
+            boundCtx.beginPath();
+            boundCtx.moveTo(500, 60);
+            boundCtx.lineTo(500, 470);
+            boundCtx.stroke();
+            
+            // Horizontal split
+            boundCtx.beginPath();
+            boundCtx.moveTo(100, 250);
+            boundCtx.lineTo(1100, 250);
+            boundCtx.stroke();
+            
+            // Draw grid lines for clarity
+            boundCtx.strokeStyle = '#ddd';
+            boundCtx.lineWidth = 1;
+            boundCtx.setLineDash([5, 5]);
+            
+            // Axes
+            boundCtx.beginPath();
+            boundCtx.moveTo(100, 60);
+            boundCtx.lineTo(100, 470);
+            boundCtx.moveTo(100, 470);
+            boundCtx.lineTo(1100, 470);
+            boundCtx.stroke();
+            boundCtx.setLineDash([]);
+            
+            // Axis labels
+            boundCtx.fillStyle = '#666';
+            boundCtx.font = '14px Arial';
+            boundCtx.textAlign = 'center';
+            boundCtx.fillText('Feature X →', 600, 495);
+            
+            boundCtx.save();
+            boundCtx.translate(70, 265);
+            boundCtx.rotate(-Math.PI / 2);
+            boundCtx.fillText('Feature Y →', 0, 0);
+            boundCtx.restore();
+            
+            // Labels for regions
+            boundCtx.fillStyle = '#333';
+            boundCtx.font = 'bold 16px Arial';
+            boundCtx.fillText('Region A', 250, 110);
+            boundCtx.fillStyle = '#4ecdc4';
+            boundCtx.font = '14px Arial';
+            boundCtx.fillText('Predicted: Cyan', 250, 130);
+            
+            boundCtx.fillStyle = '#333';
+            boundCtx.font = 'bold 16px Arial';
+            boundCtx.fillText('Region B', 800, 110);
+            boundCtx.fillStyle = '#ff6b6b';
+            boundCtx.font = '14px Arial';
+            boundCtx.fillText('Predicted: Red', 800, 130);
+            
+            boundCtx.fillStyle = '#333';
+            boundCtx.font = 'bold 16px Arial';
+            boundCtx.fillText('Region C', 550, 320);
+            boundCtx.fillStyle = '#ffd93d';
+            boundCtx.font = '14px Arial';
+            boundCtx.fillText('Predicted: Yellow', 550, 340);
+            
+            // Annotations for splits
+            boundCtx.fillStyle = '#667eea';
+            boundCtx.font = 'bold 12px Arial';
+            boundCtx.textAlign = 'left';
+            boundCtx.fillText('X ≤ 500', 510, 80);
+            boundCtx.fillText('X > 500', 510, 240);
+            
+            boundCtx.fillText('Y ≤ 250', 110, 240);
+            boundCtx.fillText('Y > 250', 110, 270);
+        }
+        
+            drawBoundaries();
+
+            // Regularization Effect
+            const regularizationCanvas = document.getElementById('regularizationChart');
+            if (!regularizationCanvas) {
+                console.error('regularizationChart not found!');
+                return;
+            }
+            const regCtx = regularizationCanvas.getContext('2d');
+        new Chart(regCtx, {
+            type: 'line',
+            data: {
+                labels: ['1', '2', '3', '5', '7', '10', '15', '20'],
+                datasets: [{
+                    label: 'Training Accuracy',
+                    data: [0.65, 0.72, 0.82, 0.91, 0.96, 0.99, 1.0, 1.0],
+                    borderColor: '#4caf50',
+                    borderWidth: 3,
+                    fill: false
+                }, {
+                    label: 'Validation Accuracy',
+                    data: [0.63, 0.70, 0.80, 0.88, 0.89, 0.87, 0.82, 0.78],
+                    borderColor: '#f44336',
+                    borderWidth: 3,
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Effect of max_depth on Model Performance',
+                        font: { size: 18 }
+                    }
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'max_depth Parameter'
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Accuracy'
+                        },
+                        min: 0.5,
+                        max: 1.0
+                    }
+                }
+            }
+        });
+
+            // Regression Tree
+            const regressionCanvas = document.getElementById('regressionCanvas');
+            if (!regressionCanvas) {
+                console.error('regressionCanvas not found!');
+                return;
+            }
+            const regressionCtx = regressionCanvas.getContext('2d');
+        
+            function drawRegression() {
+                console.log('Drawing regression');
+            regressionCtx.fillStyle = '#333';
+            regressionCtx.font = 'bold 20px Arial';
+            regressionCtx.textAlign = 'center';
+            regressionCtx.fillText('Decision Tree Regression: Step Function Predictions', 600, 30);
+            
+            // Draw axes
+            regressionCtx.strokeStyle = '#ddd';
+            regressionCtx.lineWidth = 2;
+            regressionCtx.beginPath();
+            regressionCtx.moveTo(80, 50);
+            regressionCtx.lineTo(80, 350);
+            regressionCtx.lineTo(1120, 350);
+            regressionCtx.stroke();
+            
+            // Axis labels
+            regressionCtx.fillStyle = '#666';
+            regressionCtx.font = '14px Arial';
+            regressionCtx.fillText('Feature Value →', 600, 375);
+            regressionCtx.save();
+            regressionCtx.translate(50, 200);
+            regressionCtx.rotate(-Math.PI / 2);
+            regressionCtx.fillText('Target Value →', 0, 0);
+            regressionCtx.restore();
+            
+            // Generate data with trend + noise
+            const dataPoints = [];
+            for (let x = 100; x < 1100; x += 25) {
+                const trend = 280 - (x - 100) * 0.2;
+                const noise = (Math.random() - 0.5) * 50;
+                const y = trend + noise;
+                dataPoints.push({x, y});
+            }
+            
+            // Show underlying trend (dashed line)
+            regressionCtx.strokeStyle = '#999';
+            regressionCtx.lineWidth = 2;
+            regressionCtx.setLineDash([5, 5]);
+            regressionCtx.beginPath();
+            regressionCtx.moveTo(100, 280);
+            regressionCtx.lineTo(1100, 80);
+            regressionCtx.stroke();
+            regressionCtx.setLineDash([]);
+            
+            // Define splits
+            const splits = [100, 300, 500, 700, 900, 1100];
+            const regionColors = ['rgba(102, 126, 234, 0.1)', 'rgba(118, 75, 162, 0.1)', 
+                                  'rgba(255, 107, 107, 0.1)', 'rgba(78, 205, 196, 0.1)', 
+                                  'rgba(255, 217, 61, 0.1)'];
+            
+            // Draw step function regions and predictions
+            for (let i = 0; i < splits.length - 1; i++) {
+                const x1 = splits[i];
+                const x2 = splits[i + 1];
+                
+                // Calculate mean y for this region
+                const pointsInRegion = dataPoints.filter(p => p.x >= x1 && p.x < x2);
+                const meanY = pointsInRegion.reduce((sum, p) => sum + p.y, 0) / pointsInRegion.length;
+                
+                // Draw shaded region
+                regressionCtx.fillStyle = regionColors[i];
+                regressionCtx.fillRect(x1, 50, x2 - x1, 300);
+                
+                // Draw step line
+                regressionCtx.strokeStyle = '#667eea';
+                regressionCtx.lineWidth = 4;
+                regressionCtx.beginPath();
+                regressionCtx.moveTo(x1, meanY);
+                regressionCtx.lineTo(x2, meanY);
+                regressionCtx.stroke();
+                
+                // Vertical split line
+                if (i < splits.length - 2) {
+                    regressionCtx.strokeStyle = '#333';
+                    regressionCtx.lineWidth = 2;
+                    regressionCtx.setLineDash([3, 3]);
+                    regressionCtx.beginPath();
+                    regressionCtx.moveTo(x2, 50);
+                    regressionCtx.lineTo(x2, 350);
+                    regressionCtx.stroke();
+                    regressionCtx.setLineDash([]);
+                }
+                
+                // Label mean value
+                regressionCtx.fillStyle = '#667eea';
+                regressionCtx.font = 'bold 12px Arial';
+                regressionCtx.fillText('y=' + Math.round(meanY - 50), (x1 + x2) / 2, meanY - 10);
+            }
+            
+            // Draw data points on top
+            dataPoints.forEach(p => {
+                regressionCtx.fillStyle = '#4ecdc4';
+                regressionCtx.beginPath();
+                regressionCtx.arc(p.x, p.y, 4, 0, 2 * Math.PI);
+                regressionCtx.fill();
+                regressionCtx.strokeStyle = '#333';
+                regressionCtx.lineWidth = 1;
+                regressionCtx.stroke();
+            });
+            
+            // Legend
+            regressionCtx.fillStyle = '#333';
+            regressionCtx.font = '13px Arial';
+            regressionCtx.textAlign = 'left';
+            
+            regressionCtx.fillStyle = '#4ecdc4';
+            regressionCtx.beginPath();
+            regressionCtx.arc(900, 65, 5, 0, 2 * Math.PI);
+            regressionCtx.fill();
+            regressionCtx.fillStyle = '#333';
+            regressionCtx.fillText('Training Data', 915, 70);
+            
+            regressionCtx.strokeStyle = '#667eea';
+            regressionCtx.lineWidth = 3;
+            regressionCtx.beginPath();
+            regressionCtx.moveTo(900, 85);
+            regressionCtx.lineTo(930, 85);
+            regressionCtx.stroke();
+            regressionCtx.fillText('Tree Predictions', 940, 90);
+            
+            regressionCtx.strokeStyle = '#999';
+            regressionCtx.lineWidth = 2;
+            regressionCtx.setLineDash([5, 5]);
+            regressionCtx.beginPath();
+            regressionCtx.moveTo(900, 105);
+            regressionCtx.lineTo(930, 105);
+            regressionCtx.stroke();
+            regressionCtx.setLineDash([]);
+            regressionCtx.fillText('True Function', 940, 110);
+        }
+        
+        drawRegression();
+        
+        console.log('All visualizations initialized successfully');
+    }
+    
+    // Initialize all visualizations when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeVisualizations);
+    } else {
+        // DOM is already loaded
+        initializeVisualizations();
+    }
+    </script>
+</body>
+</html>

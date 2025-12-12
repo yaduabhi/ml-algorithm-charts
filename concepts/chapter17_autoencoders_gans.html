@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Chapter 17: Autoencoders and GANs</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; background: white; border-radius: 20px; padding: 40px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        h1 { color: #ff9a9e; text-align: center; margin-bottom: 10px; font-size: 2.5em; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 40px; font-size: 1.2em; }
+        .section { margin-bottom: 50px; padding: 30px; background: linear-gradient(to right, #fff5f8, #fff); border-radius: 15px; border-left: 5px solid #ff9a9e; box-shadow: 0 4px 6px rgba(0,0,0,0.07); }
+        h2 { color: #fecfef; margin-bottom: 20px; font-size: 1.8em; }
+        h2::before { content: "🎨"; margin-right: 10px; }
+        canvas { background: white; border-radius: 8px; }
+        .description { background: #fff0f5; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 4px solid #ff9a9e; color: #333; line-height: 1.6; }
+        .key-insight { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); padding: 20px; border-radius: 10px; margin: 20px 0; border-left: 5px solid #ff6b6b; font-weight: 500; }
+        .key-insight::before { content: "💡 "; font-size: 1.5em; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Chapter 17: Autoencoders and GANs</h1>
+        <div class="subtitle">Generative Models for Unsupervised Learning</div>
+        
+        <div class="section">
+            <h2>Autoencoder Architecture</h2>
+            <div class="description">
+                Autoencoders compress input to low-dimensional latent code (encoder), then reconstruct original (decoder). Learn meaningful representations unsupervised. Used for dimensionality reduction, denoising, anomaly detection.
+            </div>
+            <canvas id="autoencoderCanvas" width="1200" height="450"></canvas>
+            <div class="key-insight">
+                Bottleneck forces compression. Reconstruction loss trains network. Latent space captures essential features.
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Latent Space Visualization</h2>
+            <div class="description">
+                Latent space is learned low-dimensional representation where similar inputs cluster together. Interpolating between points generates smooth transitions.
+            </div>
+            <canvas id="latentCanvas" width="1200" height="450"></canvas>
+            <div class="key-insight">
+                VAE (Variational Autoencoder) learns continuous probabilistic latent space, enabling smooth generation.
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>GAN Training Process</h2>
+            <div class="description">
+                Generative Adversarial Networks: Generator creates fake data, Discriminator judges real vs fake. Adversarial training improves both until discriminator can't tell difference.
+            </div>
+            <canvas id="ganCanvas" width="1200" height="500"></canvas>
+            <div class="key-insight">
+                Nash equilibrium: Generator fools discriminator 50% of time. Training unstable - use techniques like Wasserstein loss, spectral normalization.
+            </div>
+
+            <!-- Key Takeaways -->
+            <div class="section">
+                <h2>💡 Key Takeaways</h2>
+                <div class="description">
+                    <h3>Essential Concepts from Chapter 17:</h3>
+                    <ul style="line-height: 2; color: #333;">
+                        <li><strong>Autoencoders:</strong> Learn compressed representations by reconstructing inputs through bottleneck</li>
+                        <li><strong>Latent Space:</strong> Lower-dimensional representation capturing essential features</li>
+                        <li><strong>Encoder:</strong> Compresses input to latent code (dimensionality reduction)</li>
+                        <li><strong>Decoder:</strong> Reconstructs input from latent code (decompression)</li>
+                        <li><strong>Stacked Autoencoders:</strong> Deep autoencoders for learning complex hierarchical features</li>
+                        <li><strong>Denoising Autoencoders:</strong> Trained to recover clean inputs from corrupted versions; robust features</li>
+                        <li><strong>Sparse Autoencoders:</strong> Constrain few active neurons in coding layer; learn specialized features</li>
+                        <li><strong>VAE:</strong> Variational Autoencoder learns latent distribution; generates new samples by sampling</li>
+                        <li><strong>GANs:</strong> Generator creates fake data; Discriminator distinguishes real from fake</li>
+                        <li><strong>Adversarial Training:</strong> Generator and discriminator compete; both improve through game theory</li>
+                        <li><strong>Mode Collapse:</strong> Generator produces limited variety; major GAN challenge</li>
+                        <li><strong>DCGAN:</strong> Deep Convolutional GAN for high-quality image generation</li>
+                        <li><strong>StyleGAN:</strong> Controls image attributes at different scales; produces photorealistic faces</li>
+                        <li><strong>Applications:</strong> Image generation, data augmentation, super-resolution, style transfer</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Autoencoder
+            const aeCanvas = document.getElementById('autoencoderCanvas');
+            if (aeCanvas) {
+                const ctx = aeCanvas.getContext('2d');
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Autoencoder: Encode → Compress → Decode', 600, 30);
+                
+                // Layers
+                const layers = [
+                    {x: 150, h: 200, label: 'Input\n784', color: '#3498db'},
+                    {x: 300, h: 150, label: '512', color: '#2ecc71'},
+                    {x: 450, h: 100, label: '256', color: '#f39c12'},
+                    {x: 600, h: 60, label: 'Latent\n32', color: '#e74c3c'},
+                    {x: 750, h: 100, label: '256', color: '#f39c12'},
+                    {x: 900, h: 150, label: '512', color: '#2ecc71'},
+                    {x: 1050, h: 200, label: 'Output\n784', color: '#9b59b6'}
+                ];
+                
+                const centerY = 250;
+                
+                layers.forEach((layer, i) => {
+                    const y = centerY - layer.h / 2;
+                    
+                    ctx.fillStyle = layer.color;
+                    ctx.fillRect(layer.x - 30, y, 60, layer.h);
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(layer.x - 30, y, 60, layer.h);
+                    
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 12px Arial';
+                    const lines = layer.label.split('\n');
+                    lines.forEach((line, j) => {
+                        ctx.fillText(line, layer.x, centerY + j * 15 - 5);
+                    });
+                    
+                    // Connections
+                    if (i < layers.length - 1) {
+                        ctx.strokeStyle = '#bbb';
+                        ctx.lineWidth = 1;
+                        for (let k = 0; k < 5; k++) {
+                            const y1 = centerY - layer.h / 2 + (layer.h / 5) * k;
+                            const y2 = centerY - layers[i + 1].h / 2 + (layers[i + 1].h / 5) * k;
+                            ctx.beginPath();
+                            ctx.moveTo(layer.x + 30, y1);
+                            ctx.lineTo(layers[i + 1].x - 30, y2);
+                            ctx.stroke();
+                        }
+                    }
+                });
+                
+                // Labels
+                ctx.fillStyle = '#333';
+                ctx.font = '16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Encoder', 300, 80);
+                ctx.fillText('Decoder', 900, 80);
+                ctx.fillText('Bottleneck', 600, 380);
+            }
+            
+            // Latent Space
+            const latentCanvas = document.getElementById('latentCanvas');
+            if (latentCanvas) {
+                const ctx = latentCanvas.getContext('2d');
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Latent Space: 2D Projection of Learned Representations', 600, 30);
+                
+                // Axes
+                ctx.strokeStyle = '#ddd';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(100, 400);
+                ctx.lineTo(1100, 400);
+                ctx.moveTo(100, 400);
+                ctx.lineTo(100, 100);
+                ctx.stroke();
+                
+                ctx.fillStyle = '#666';
+                ctx.font = '14px Arial';
+                ctx.fillText('Latent Dimension 1 →', 600, 430);
+                ctx.save();
+                ctx.translate(70, 250);
+                ctx.rotate(-Math.PI / 2);
+                ctx.fillText('Latent Dimension 2 →', 0, 0);
+                ctx.restore();
+                
+                // Clusters (different digits)
+                const clusters = [
+                    {cx: 250, cy: 150, label: '0', color: '#e74c3c'},
+                    {cx: 450, cy: 180, label: '1', color: '#3498db'},
+                    {cx: 650, cy: 160, label: '2', color: '#2ecc71'},
+                    {cx: 850, cy: 200, label: '3', color: '#f39c12'},
+                    {cx: 350, cy: 300, label: '4', color: '#9b59b6'}
+                ];
+                
+                clusters.forEach(cluster => {
+                    // Draw cluster region
+                    ctx.fillStyle = cluster.color + '20';
+                    ctx.beginPath();
+                    ctx.ellipse(cluster.cx, cluster.cy, 80, 60, 0, 0, 2 * Math.PI);
+                    ctx.fill();
+                    
+                    // Draw points
+                    for (let i = 0; i < 15; i++) {
+                        const angle = Math.random() * 2 * Math.PI;
+                        const r = Math.random() * 50;
+                        const x = cluster.cx + r * Math.cos(angle);
+                        const y = cluster.cy + r * Math.sin(angle) * 0.75;
+                        
+                        ctx.fillStyle = cluster.color;
+                        ctx.beginPath();
+                        ctx.arc(x, y, 4, 0, 2 * Math.PI);
+                        ctx.fill();
+                    }
+                    
+                    // Label
+                    ctx.fillStyle = '#333';
+                    ctx.font = 'bold 16px Arial';
+                    ctx.fillText('Digit ' + cluster.label, cluster.cx, cluster.cy - 70);
+                });
+                
+                // Interpolation path
+                ctx.strokeStyle = '#ff6b6b';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([10, 5]);
+                ctx.beginPath();
+                ctx.moveTo(clusters[0].cx, clusters[0].cy);
+                ctx.lineTo(clusters[1].cx, clusters[1].cy);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                ctx.fillStyle = '#ff6b6b';
+                ctx.font = '12px Arial';
+                ctx.fillText('Interpolation path', 350, 170);
+            }
+            
+            // GAN
+            const ganCanvas = document.getElementById('ganCanvas');
+            if (ganCanvas) {
+                const ctx = ganCanvas.getContext('2d');
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('GAN: Adversarial Training', 600, 30);
+                
+                // Generator
+                ctx.fillStyle = '#3498db';
+                ctx.fillRect(150, 150, 250, 120);
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(150, 150, 250, 120);
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 18px Arial';
+                ctx.fillText('Generator', 275, 200);
+                ctx.font = '14px Arial';
+                ctx.fillText('Creates fake data', 275, 225);
+                
+                // Random noise input
+                ctx.fillStyle = '#666';
+                ctx.beginPath();
+                ctx.arc(275, 100, 30, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.fillStyle = 'white';
+                ctx.font = '12px Arial';
+                ctx.fillText('Random', 275, 100);
+                ctx.fillText('Noise z', 275, 113);
+                
+                // Arrow from noise
+                ctx.strokeStyle = '#666';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(275, 130);
+                ctx.lineTo(275, 150);
+                ctx.stroke();
+                
+                // Fake data output
+                ctx.fillStyle = '#e74c3c';
+                ctx.fillRect(200, 300, 150, 80);
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(200, 300, 150, 80);
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 14px Arial';
+                ctx.fillText('Fake Data', 275, 345);
+                
+                // Arrow from generator
+                ctx.strokeStyle = '#666';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(275, 270);
+                ctx.lineTo(275, 300);
+                ctx.stroke();
+                
+                // Real data
+                ctx.fillStyle = '#2ecc71';
+                ctx.fillRect(500, 300, 150, 80);
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(500, 300, 150, 80);
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 14px Arial';
+                ctx.fillText('Real Data', 575, 345);
+                
+                // Discriminator
+                ctx.fillStyle = '#9b59b6';
+                ctx.fillRect(800, 200, 250, 120);
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(800, 200, 250, 120);
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 18px Arial';
+                ctx.fillText('Discriminator', 925, 250);
+                ctx.font = '14px Arial';
+                ctx.fillText('Real or Fake?', 925, 275);
+                
+                // Arrows to discriminator
+                ctx.strokeStyle = '#666';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(350, 340);
+                ctx.lineTo(700, 340);
+                ctx.lineTo(700, 260);
+                ctx.lineTo(800, 260);
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.moveTo(650, 340);
+                ctx.lineTo(700, 340);
+                ctx.lineTo(700, 260);
+                ctx.stroke();
+                
+                // Labels
+                ctx.fillStyle = '#e74c3c';
+                ctx.font = '12px Arial';
+                ctx.fillText('Label: 0 (fake)', 420, 330);
+                
+                ctx.fillStyle = '#2ecc71';
+                ctx.fillText('Label: 1 (real)', 575, 395);
+                
+                // Output
+                ctx.fillStyle = '#f39c12';
+                ctx.beginPath();
+                ctx.arc(925, 350, 35, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 14px Arial';
+                ctx.fillText('Score', 925, 348);
+                ctx.fillText('0-1', 925, 363);
+                
+                // Arrow from discriminator
+                ctx.strokeStyle = '#666';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(925, 320);
+                ctx.lineTo(925, 385);
+                ctx.stroke();
+                
+                // Feedback arrows
+                ctx.strokeStyle = '#ff6b6b';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([5, 5]);
+                
+                // To generator
+                ctx.beginPath();
+                ctx.moveTo(925, 350);
+                ctx.bezierCurveTo(1000, 350, 1000, 100, 400, 100);
+                ctx.lineTo(400, 150);
+                ctx.stroke();
+                
+                ctx.fillStyle = '#ff6b6b';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'left';
+                ctx.fillText('Gradient: Make better fakes', 920, 140);
+                
+                ctx.setLineDash([]);
+                
+                // Training steps
+                ctx.fillStyle = '#333';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('1. Train D to distinguish real/fake', 600, 450);
+                ctx.fillText('2. Train G to fool D', 600, 470);
+                ctx.fillText('3. Repeat until equilibrium', 600, 490);
+            }
+        });
+    </script>
+</body>
+</html>

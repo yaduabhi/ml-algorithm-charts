@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EPUB Structure Guide - ML Visual Compendium</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+        h1 { color: #667eea; border-bottom: 3px solid #667eea; padding-bottom: 10px; }
+        h2 { color: #764ba2; margin-top: 40px; }
+        h3 { color: #667eea; margin-top: 25px; }
+        .code-block {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+        pre {
+            margin: 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        .file-tree {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            font-family: monospace;
+            line-height: 1.6;
+        }
+        .step {
+            background: #e3f2fd;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 4px solid #2196f3;
+            border-radius: 5px;
+        }
+        .warning {
+            background: #fff3cd;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 4px solid #ffc107;
+            border-radius: 5px;
+        }
+        .tip {
+            background: #d4edda;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 4px solid #28a745;
+            border-radius: 5px;
+        }
+        ul { margin: 15px 0; padding-left: 30px; }
+        li { margin: 8px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Creating an EPUB Book from Your Visual Compendium</h1>
+        
+        <p><strong>This guide shows you how to convert your Machine Learning Visual Compendium into an EPUB e-book format compatible with Kindle, Apple Books, Google Play Books, and other e-readers.</strong></p>
+
+        <h2>🎯 What is EPUB?</h2>
+        <p>EPUB (Electronic Publication) is the most widely supported e-book format. It's reflowable (adapts to different screen sizes), supports rich formatting, and works on virtually all e-readers except Kindle (which can convert EPUB to MOBI).</p>
+
+        <h2>📁 EPUB File Structure</h2>
+        <p>An EPUB file is essentially a ZIP archive with a specific structure:</p>
+
+        <div class="file-tree">
+ml-visual-compendium.epub (ZIP file)
+│
+├── META-INF/
+│   └── container.xml          # Points to content.opf
+│
+├── OEBPS/                     # Main content folder
+│   ├── content.opf            # Book metadata and manifest
+│   ├── toc.ncx                # Navigation table of contents
+│   ├── toc.xhtml              # HTML table of contents
+│   │
+│   ├── Text/                  # Chapter XHTML files
+│   │   ├── cover.xhtml
+│   │   ├── copyright.xhtml
+│   │   ├── introduction.xhtml
+│   │   ├── chapter01.xhtml
+│   │   ├── chapter02.xhtml
+│   │   └── ... (chapters 3-19)
+│   │
+│   ├── Styles/                # CSS stylesheets
+│   │   └── style.css
+│   │
+│   └── Images/                # Images and diagrams
+│       ├── cover.jpg
+│       ├── diagram01.png
+│       └── ...
+│
+└── mimetype                   # Must be first file, uncompressed
+        </div>
+
+        <h2>🛠️ Method 1: Using Calibre (Easiest)</h2>
+        
+        <div class="step">
+            <h3>Step 1: Install Calibre</h3>
+            <p>Download and install Calibre from <a href="https://calibre-ebook.com/" target="_blank">https://calibre-ebook.com/</a></p>
+        </div>
+
+        <div class="step">
+            <h3>Step 2: Prepare Your Content</h3>
+            <p>Open <code>book.html</code> in your browser and save it as a complete HTML file with all styles embedded.</p>
+        </div>
+
+        <div class="step">
+            <h3>Step 3: Import to Calibre</h3>
+            <ol>
+                <li>Open Calibre</li>
+                <li>Click "Add books" and select <code>book.html</code></li>
+                <li>The book will appear in your library</li>
+            </ol>
+        </div>
+
+        <div class="step">
+            <h3>Step 4: Edit Metadata</h3>
+            <ol>
+                <li>Select the book in Calibre</li>
+                <li>Click "Edit metadata"</li>
+                <li>Fill in:
+                    <ul>
+                        <li><strong>Title:</strong> Machine Learning Visual Compendium</li>
+                        <li><strong>Author:</strong> Abhishek Kumar</li>
+                        <li><strong>Tags:</strong> Machine Learning, Deep Learning, AI, Education</li>
+                        <li><strong>Publisher:</strong> Self-Published</li>
+                        <li><strong>Published:</strong> December 2025</li>
+                        <li><strong>Language:</strong> English</li>
+                        <li><strong>Comments:</strong> Inspired by Aurélien Géron's work</li>
+                    </ul>
+                </li>
+                <li>Add a cover image (optional)</li>
+            </ol>
+        </div>
+
+        <div class="step">
+            <h3>Step 5: Convert to EPUB</h3>
+            <ol>
+                <li>Select the book</li>
+                <li>Click "Convert books"</li>
+                <li>Choose output format: <strong>EPUB</strong></li>
+                <li>Configure options:
+                    <ul>
+                        <li><strong>Look & Feel:</strong> Adjust fonts and spacing</li>
+                        <li><strong>Page Setup:</strong> Set margins</li>
+                        <li><strong>Table of Contents:</strong> Auto-detect or manual</li>
+                    </ul>
+                </li>
+                <li>Click "OK" to convert</li>
+            </ol>
+        </div>
+
+        <div class="tip">
+            <strong>✅ Tip:</strong> Calibre will automatically create a well-structured EPUB with proper metadata and navigation!
+        </div>
+
+        <h2>🛠️ Method 2: Using Pandoc</h2>
+
+        <div class="step">
+            <h3>Step 1: Install Pandoc</h3>
+            <p>Download from <a href="https://pandoc.org/installing.html" target="_blank">https://pandoc.org/installing.html</a></p>
+        </div>
+
+        <div class="step">
+            <h3>Step 2: Create Metadata File</h3>
+            <p>Create <code>metadata.yaml</code>:</p>
+            <div class="code-block">
+<pre>---
+title: Machine Learning Visual Compendium
+author: Abhishek Kumar
+publisher: Self-Published
+rights: Copyright © 2025 Abhishek Kumar. All rights reserved.
+language: en
+description: |
+  A comprehensive visual guide to Machine Learning and Deep Learning,
+  inspired by Aurélien Géron's "Hands-On Machine Learning"
+cover-image: cover.jpg
+---</pre>
+            </div>
+        </div>
+
+        <div class="step">
+            <h3>Step 3: Convert with Pandoc</h3>
+            <div class="code-block">
+<pre>pandoc book.html \
+  -o ml-visual-compendium.epub \
+  --metadata-file=metadata.yaml \
+  --toc \
+  --toc-depth=2 \
+  --epub-cover-image=cover.jpg \
+  --css=epub-style.css</pre>
+            </div>
+        </div>
+
+        <h2>🛠️ Method 3: Manual Creation (Advanced)</h2>
+
+        <h3>Step 1: Create mimetype file</h3>
+        <div class="code-block">
+<pre>application/epub+zip</pre>
+        </div>
+        <div class="warning">
+            <strong>⚠️ Important:</strong> This file must be the first file in the ZIP and stored without compression!
+        </div>
+
+        <h3>Step 2: Create META-INF/container.xml</h3>
+        <div class="code-block">
+<pre>&lt;?xml version="1.0"?&gt;
+&lt;container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"&gt;
+  &lt;rootfiles&gt;
+    &lt;rootfile full-path="OEBPS/content.opf" 
+              media-type="application/oebps-package+xml"/&gt;
+  &lt;/rootfiles&gt;
+&lt;/container&gt;</pre>
+        </div>
+
+        <h3>Step 3: Create OEBPS/content.opf</h3>
+        <div class="code-block">
+<pre>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="BookID"&gt;
+  
+  &lt;metadata xmlns:dc="http://purl.org/dc/elements/1.1/"&gt;
+    &lt;dc:title&gt;Machine Learning Visual Compendium&lt;/dc:title&gt;
+    &lt;dc:creator&gt;Abhishek Kumar&lt;/dc:creator&gt;
+    &lt;dc:language&gt;en&lt;/dc:language&gt;
+    &lt;dc:date&gt;2025-12-12&lt;/dc:date&gt;
+    &lt;dc:publisher&gt;Self-Published&lt;/dc:publisher&gt;
+    &lt;dc:rights&gt;Copyright © 2025 Abhishek Kumar. All rights reserved.&lt;/dc:rights&gt;
+    &lt;dc:description&gt;A comprehensive visual guide to Machine Learning and Deep Learning&lt;/dc:description&gt;
+    &lt;meta property="dcterms:modified"&gt;2025-12-12T00:00:00Z&lt;/meta&gt;
+  &lt;/metadata&gt;
+
+  &lt;manifest&gt;
+    &lt;item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/&gt;
+    &lt;item id="nav" href="toc.xhtml" media-type="application/xhtml+xml" properties="nav"/&gt;
+    &lt;item id="css" href="Styles/style.css" media-type="text/css"/&gt;
+    
+    &lt;item id="cover" href="Text/cover.xhtml" media-type="application/xhtml+xml"/&gt;
+    &lt;item id="chapter01" href="Text/chapter01.xhtml" media-type="application/xhtml+xml"/&gt;
+    &lt;!-- Add all chapters --&gt;
+  &lt;/manifest&gt;
+
+  &lt;spine toc="ncx"&gt;
+    &lt;itemref idref="cover"/&gt;
+    &lt;itemref idref="chapter01"/&gt;
+    &lt;!-- Add all chapters --&gt;
+  &lt;/spine&gt;
+
+&lt;/package&gt;</pre>
+        </div>
+
+        <h3>Step 4: Create OEBPS/toc.ncx</h3>
+        <div class="code-block">
+<pre>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1"&gt;
+  &lt;head&gt;
+    &lt;meta name="dtb:uid" content="BookID"/&gt;
+  &lt;/head&gt;
+  &lt;docTitle&gt;
+    &lt;text&gt;Machine Learning Visual Compendium&lt;/text&gt;
+  &lt;/docTitle&gt;
+  &lt;navMap&gt;
+    &lt;navPoint id="chapter01" playOrder="1"&gt;
+      &lt;navLabel&gt;
+        &lt;text&gt;Chapter 1: The Machine Learning Landscape&lt;/text&gt;
+      &lt;/navLabel&gt;
+      &lt;content src="Text/chapter01.xhtml"/&gt;
+    &lt;/navPoint&gt;
+    &lt;!-- Add all chapters --&gt;
+  &lt;/navMap&gt;
+&lt;/ncx&gt;</pre>
+        </div>
+
+        <h3>Step 5: Create EPUB Stylesheet (OEBPS/Styles/style.css)</h3>
+        <div class="code-block">
+<pre>/* EPUB-optimized styles */
+body {
+    font-family: Georgia, serif;
+    line-height: 1.6;
+    margin: 1em;
+}
+
+h1 {
+    font-size: 2em;
+    color: #667eea;
+    page-break-before: always;
+    margin-top: 0;
+}
+
+h2 {
+    font-size: 1.5em;
+    color: #764ba2;
+    margin-top: 1.5em;
+}
+
+p {
+    text-align: justify;
+    margin: 0.5em 0;
+}
+
+code {
+    font-family: monospace;
+    background: #f5f5f5;
+    padding: 0.2em 0.4em;
+}
+
+pre {
+    background: #f5f5f5;
+    padding: 1em;
+    overflow-x: auto;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+.page-break {
+    page-break-before: always;
+}</pre>
+        </div>
+
+        <h3>Step 6: Package the EPUB</h3>
+        <div class="code-block">
+<pre># In PowerShell or Command Prompt
+cd path/to/epub/folder
+
+# Create ZIP (mimetype must be first, uncompressed)
+zip -0 -X ml-visual-compendium.epub mimetype
+zip -r ml-visual-compendium.epub META-INF OEBPS</pre>
+        </div>
+
+        <div class="warning">
+            <strong>⚠️ Critical:</strong> The mimetype file MUST be the first file in the ZIP and stored without compression (flag -0). Otherwise, the EPUB will be invalid!
+        </div>
+
+        <h2>✅ Validating Your EPUB</h2>
+
+        <h3>Online Validator</h3>
+        <p>Use the official EPUB validator: <a href="https://www.epubcheck.org/" target="_blank">https://www.epubcheck.org/</a></p>
+
+        <h3>Desktop Validator</h3>
+        <div class="code-block">
+<pre># Install EPUBCheck
+# Download from: https://github.com/w3c/epubcheck/releases
+
+# Validate your EPUB
+java -jar epubcheck.jar ml-visual-compendium.epub</pre>
+        </div>
+
+        <h2>📱 Testing Your EPUB</h2>
+
+        <h3>On Desktop:</h3>
+        <ul>
+            <li><strong>Calibre:</strong> Open with Calibre's built-in viewer</li>
+            <li><strong>Adobe Digital Editions:</strong> Free reader from Adobe</li>
+            <li><strong>Thorium Reader:</strong> Modern, accessible EPUB reader</li>
+        </ul>
+
+        <h3>On Mobile:</h3>
+        <ul>
+            <li><strong>Apple Books:</strong> iOS devices</li>
+            <li><strong>Google Play Books:</strong> Android/iOS</li>
+            <li><strong>Moon+ Reader:</strong> Android</li>
+            <li><strong>Kindle:</strong> Convert EPUB to MOBI first</li>
+        </ul>
+
+        <h2>📤 Converting EPUB to Other Formats</h2>
+
+        <h3>EPUB to MOBI (for Kindle)</h3>
+        <div class="code-block">
+<pre># Using Calibre
+ebook-convert ml-visual-compendium.epub ml-visual-compendium.mobi
+
+# Or use Amazon's KDP (Kindle Direct Publishing) tools</pre>
+        </div>
+
+        <h3>EPUB to PDF</h3>
+        <div class="code-block">
+<pre># Using Calibre
+ebook-convert ml-visual-compendium.epub ml-visual-compendium.pdf \
+  --paper-size a4 \
+  --pdf-default-font-size 12 \
+  --pdf-mono-font-size 10</pre>
+        </div>
+
+        <h2>🎨 EPUB-Specific Considerations</h2>
+
+        <div class="tip">
+            <h3>Images</h3>
+            <ul>
+                <li>Use JPEG for photos, PNG for diagrams</li>
+                <li>Optimize file sizes (keep under 150KB per image)</li>
+                <li>Use relative paths in XHTML</li>
+                <li>Provide alt text for accessibility</li>
+            </ul>
+        </div>
+
+        <div class="tip">
+            <h3>Fonts</h3>
+            <ul>
+                <li>Embed fonts in OEBPS/Fonts/ folder</li>
+                <li>Declare in content.opf manifest</li>
+                <li>Use @font-face in CSS</li>
+                <li>Provide fallback fonts</li>
+            </ul>
+        </div>
+
+        <div class="warning">
+            <h3>Interactive Content</h3>
+            <ul>
+                <li>Most e-readers don't support JavaScript</li>
+                <li>Chart.js visualizations won't work in EPUB</li>
+                <li>Consider converting interactive charts to static images</li>
+                <li>Use EPUB3 features for basic interactivity</li>
+            </ul>
+        </div>
+
+        <h2>📋 Pre-Publication Checklist</h2>
+
+        <div class="step">
+            <h4>Content</h4>
+            <ul>
+                <li>☐ All chapters included and in correct order</li>
+                <li>☐ Copyright page with proper attribution</li>
+                <li>☐ Table of contents with working links</li>
+                <li>☐ Cover image (1600x2400px recommended)</li>
+                <li>☐ Introduction and conclusion</li>
+            </ul>
+        </div>
+
+        <div class="step">
+            <h4>Metadata</h4>
+            <ul>
+                <li>☐ Title, author, publisher filled in</li>
+                <li>☐ Copyright notice and year</li>
+                <li>☐ ISBN (if publishing commercially)</li>
+                <li>☐ Language code (en for English)</li>
+                <li>☐ Description/summary</li>
+            </ul>
+        </div>
+
+        <div class="step">
+            <h4>Technical</h4>
+            <ul>
+                <li>☐ Passes EPUBCheck validation</li>
+                <li>☐ All links work correctly</li>
+                <li>☐ Images display properly</li>
+                <li>☐ Text reflows correctly</li>
+                <li>☐ Tested on multiple devices/readers</li>
+            </ul>
+        </div>
+
+        <h2>🚀 Publishing Your EPUB</h2>
+
+        <h3>Self-Publishing Platforms</h3>
+        <ul>
+            <li><strong>Amazon Kindle Direct Publishing (KDP):</strong> Convert to MOBI</li>
+            <li><strong>Apple Books for Authors:</strong> Upload EPUB directly</li>
+            <li><strong>Google Play Books Partner Center:</strong> EPUB upload</li>
+            <li><strong>Kobo Writing Life:</strong> EPUB supported</li>
+            <li><strong>Smashwords:</strong> EPUB distribution</li>
+        </ul>
+
+        <h3>Personal Distribution</h3>
+        <ul>
+            <li>Share via email or cloud storage</li>
+            <li>Host on your website/portfolio</li>
+            <li>Share on GitHub releases</li>
+            <li>Distribute through Gumroad or similar platforms</li>
+        </ul>
+
+        <div class="tip">
+            <strong>💡 Pro Tip:</strong> For best results, use Calibre for your first EPUB. It handles all the technical details and produces standard-compliant files. You can always edit the EPUB manually later if needed!
+        </div>
+
+        <h2>📚 Additional Resources</h2>
+        <ul>
+            <li><a href="https://www.w3.org/publishing/epub3/" target="_blank">EPUB 3 Specification</a></li>
+            <li><a href="https://calibre-ebook.com/download" target="_blank">Download Calibre</a></li>
+            <li><a href="https://pandoc.org/" target="_blank">Pandoc Documentation</a></li>
+            <li><a href="https://github.com/w3c/epubcheck" target="_blank">EPUBCheck on GitHub</a></li>
+            <li><a href="https://www.epubtest.org/" target="_blank">EPUB Accessibility Testing</a></li>
+        </ul>
+
+        <div style="margin-top: 60px; padding-top: 30px; border-top: 2px solid #ddd; text-align: center; color: #888;">
+            <p><strong>Machine Learning Visual Compendium</strong></p>
+            <p>Copyright © 2025 Abhishek Kumar. All rights reserved.</p>
+            <p style="margin-top: 15px; font-size: 0.9em;">
+                Good luck with your e-book creation! 🚀📚
+            </p>
+        </div>
+    </div>
+</body>
+</html>
